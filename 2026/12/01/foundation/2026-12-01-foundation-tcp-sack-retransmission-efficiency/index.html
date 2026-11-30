@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升📚 今日主题 TCP Selective Acknowledgment(SACK)对重传效率的提升（后端基础）  1. 核心概念速览核心概念速览 SACK（Selective Acknowledgment，选择性确认）是TCP首部Options中的一种可选扩展，用于">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/01/foundation/2026-12-01-foundation-tcp-sack-retransmission-efficiency/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升📚 今日主题 TCP Selective Acknowledgment(SACK)对重传效率的提升（后端基础）  1. 核心概念速览核心概念速览 SACK（Selective Acknowledgment，选择性确认）是TCP首部Options中的一种可选扩展，用于">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-11-30T23:03:23.000Z">
+<meta property="article:modified_time" content="2026-11-30T23:17:40.473Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="后端基础">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/01/foundation/2026-12-01-foundation-tcp-sack-retransmission-efficiency/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-01 07:17:40'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">906</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">112</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-30T23:03:23.000Z" title="发表于 2026-12-01 07:03:23">2026-12-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-30T23:17:40.473Z" title="更新于 2026-12-01 07:17:40">2026-12-01</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-01-·-TCP-Selective-Acknowledgment-SACK-对重传效率的提升"><a href="#每日基础技术总结-·-2026-12-01-·-TCP-Selective-Acknowledgment-SACK-对重传效率的提升" class="headerlink" title="每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升"></a>每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>TCP Selective Acknowledgment(SACK)对重传效率的提升</strong>（后端基础）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><p>核心概念速览</p>
+<p>SACK（Selective Acknowledgment，选择性确认）是TCP首部Options中的一种可选扩展，用于在累积ACK之外向发送端通告接收端已经正确接收的非连续字节区间。其本质是把确认粒度从“下一个连续期望字节”升级为“已收区间集合”，使发送端能够只重传真正缺失的片段，而不是从第一个未确认字节起重传所有在途数据。</p>
+<p>它解决的问题是：在丢包、乱序、高带宽长肥管道、移动网络或跨数据中心链路中，传统累积ACK配合快速重传会造成大量冗余重传，占用拥塞窗口、增加尾延迟并触发不必要的RTO。机制是：接收端缓存乱序段并生成SACK blocks，发送端根据cumulative ACK与SACK blocks计算hole，即缺失区间，只对未确认且未重传的hole执行最小化重传。</p>
+<p>在计算机与AI体系中，它位于传输层可靠性机制与拥塞控制之间，直接影响网络吞吐、P99延迟、分布式训练与推理通信稳定性，以及QUIC、HTTP&#x2F;3、RPC框架、消息队列底层传输的设计取舍。专业工程师必须掌握它，因为后端性能调优、抓包排障、协议选型和自研传输层能力都依赖对ACK语义、重传边界和乱序处理的精确理解。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><p>底层原理剖析</p>
+<ol>
+<li><p>累积ACK的局限<br>TCP序号空间是字节流。接收端默认只返回cumulative ACK，表示小于该序号的数据已全部按序确认。若收到[0,1000)、[2000,3000)，缺少[1000,2000)，累积ACK仍为1000。发送端只知道1000以后存在缺失，但不知道2000-3000已到达，因此可能把[1000,3000)全部重传，造成冗余。</p>
+</li>
+<li><p>SACK的信息结构<br>SACK option携带若干block，每个block是[left_edge, right_edge)的字节范围，表示接收端已缓存的连续区间。受TCP option长度限制，通常最多3到4个block；超出部分会被裁剪，因此发送端必须容忍不完整视图。</p>
+</li>
+<li><p>发送端重传决策<br>发送端维护三类状态：已确认区间、已发送未确认区间、已重传未确认区间。收到ACK后，用cumulative ACK推进已确认边界，用SACK blocks标记已收乱序区间，再计算hole：<br>hole &#x3D; [snd_una, snd_nxt) 中既未被累积确认、也未被SACK覆盖、且尚未安排重传的区间。<br>只有hole才进入重传候选。快速重传时，若某个hole被足够多的重复ACK或SACK证据表明丢失，就只重传覆盖该hole的最小段；RTO超时时，也只重传仍未被SACK确认的缺失段，而不是整个flight。</p>
+</li>
+<li><p>接收端生成规则<br>接收端将有效且落在接收窗口内的数据写入缓冲区，合并相邻区间；从rcv_nxt开始的最长连续前缀用于更新累积ACK；剩余非连续区间作为SACK blocks返回。重复段不会扩大SACK语义，DSACK才用于显式告知发送端某区间是重复接收，辅助判断重传是否多余。</p>
+</li>
+<li><p>与前端已有概念的异同</p>
+</li>
+</ol>
+<ul>
+<li>与浏览器Network Timing相比：Timing只描述阶段耗时，SACK改变的是传输层重传的数据量与时间线，会直接压缩Content Download或增加有效吞吐。</li>
+<li>与WebSocket应用层seq&#x2F;ack相比：WebSocket消息边界由应用帧定义，可靠性常需应用层补序号；SACK把区间级确认下沉到内核TCP，在不破坏字节流抽象的前提下补足乱序元数据。</li>
+<li>与Java接口和TS接口的差异类似：Java接口是运行时契约，TS接口是编译期结构约束；SACK也不是替换TCP原有契约，而是在既有累积ACK之上增加可选能力。旧端忽略option仍可连接，新端识别option后获得更细的重传输入，这体现协议演进的向后兼容与能力协商思想。</li>
+</ul>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line">基础代码与实战验证</span><br><span class="line"></span><br><span class="line">由于SACK由操作系统TCP栈实现，用户态普通socket代码无法直接构造完整协议交互，下面用精确伪代码验证其降低重传量的本质。</span><br><span class="line"></span><br><span class="line">接收端伪代码：</span><br><span class="line">buffer_ranges = merge_adjacent(received_valid_ranges)</span><br><span class="line">rcv_nxt = end_of_longest_contiguous_prefix_from_expected(buffer_ranges)</span><br><span class="line">sack_blocks = take_first_fit_option_space(buffer_ranges excluding prefix)</span><br><span class="line">send_tcp_ack(cumulative_seq = rcv_nxt, options = sack_blocks)</span><br><span class="line"></span><br><span class="line">发送端伪代码：</span><br><span class="line">cumulative = ack.cumulative_seq</span><br><span class="line">blocks = sort_by_left(ack.sack_blocks)</span><br><span class="line">missing = []</span><br><span class="line">cursor = cumulative</span><br><span class="line">for block in blocks:</span><br><span class="line">    if block.left &gt; cursor:</span><br><span class="line">        missing.append((cursor, block.left))</span><br><span class="line">    cursor = max(cursor, block.right)</span><br><span class="line">if cursor &lt; snd_nxt:</span><br><span class="line">    missing.append((cursor, snd_nxt))</span><br><span class="line">for hole in missing:</span><br><span class="line">    if not already_in_retransmission_queue(hole):</span><br><span class="line">        retransmit_min_segments_covering(hole)</span><br><span class="line"></span><br><span class="line">验证样例：</span><br><span class="line">发送端写出字节流[0,1000)，分成四段：[0,250)、[250,500)、[500,750)、[750,1000)。</span><br><span class="line">假设[250,500)丢失，其余三段到达且顺序为[0,250)、[500,750)、[750,1000)。</span><br><span class="line">无SACK时：接收端只能返回cumulative ACK=250。发送端看到重复ACK或超时后，倾向于重传从250开始的所有未确认数据，即[250,1000)，冗余重传[500,1000)。</span><br><span class="line">有SACK时：接收端返回cumulative ACK=250，并携带SACK blocks [500,750)、[750,1000)。发送端计算hole仅为[250,500)，于是只重传该段。</span><br><span class="line">结论：SACK没有改变TCP可靠传输语义，而是通过更完整的ACK反馈缩小重传集合，减少拥塞窗口浪费、降低尾延迟，并提高快恢复阶段的收敛效率。</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><p>常见误区与进阶思考</p>
+<p>误区一：认为启用SACK就必然减少重传并降低RTT。<br>SACK只提供接收端已收区间的反馈，实际重传仍受重复ACK阈值、RTO估算、延迟ACK、接收窗口、拥塞窗口、option空间限制和SACK块裁剪影响。若乱序严重导致SACK blocks无法覆盖全部已收区间，或发送端错误判定hole已丢失，仍可能产生冗余重传甚至不必要快恢复。</p>
+<p>误区二：把SACK等同于应用层消息去重或自动识别重复段。<br>SACK block只表示某字节区间已被接收端缓存，不直接说明该区间是否来自原始段还是重传段。重复段检测主要依赖序列号、校验和以及DSACK等扩展。若把SACK当成消息级幂等机制，会在RPC、文件传输或流式协议设计中误判边界与重放语义。</p>
+<p>进阶思考题：<br>假设发送端snd_una&#x3D;1000，snd_nxt&#x3D;9000，收到cumulative ACK&#x3D;1000，SACK blocks为[2000,3000)、[5000,6000)，并且已知[3000,4000)曾超时重传但仍在途，[4000,5000)从未发送成功，[6000,9000)也已发送但未确认。请推导此时真正的最小重传集合应是什么，并说明为什么不能简单重传[1000,9000)或[3000,9000)。进一步思考：在QUIC中为什么不再使用TCP option承载SACK，而改为帧级别的ACK Range与更灵活的包编号空间？</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/01/foundation/2026-12-01-foundation-tcp-sack-retransmission-efficiency/">https://litongjin.github.io/2026/12/01/foundation/2026-12-01-foundation-tcp-sack-retransmission-efficiency/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E5%90%8E%E7%AB%AF%E5%9F%BA%E7%A1%80/">后端基础</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/01/daily/2026-12-01-workbench-daily/" title="工作台日报 · 2026-12-01"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">工作台日报 · 2026-12-01</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/01/foundation/2026-12-01-foundation-websocket-text-binary-frame-decode/" title="每日基础技术总结 · 2026-12-01 · WebSocket二进制数据帧与文本数据帧在解码端的类型区分与异常处理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-01 · WebSocket二进制数据帧与文本数据帧在解码端的类型区分与异常处理</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/01/03/foundation/2024-01-03-foundation-zookeeper-zab-epoch/" title="每日基础技术总结 · 2024-01-03 · Zookeeper ZAB 协议的 Epoch 轮次管理与脑裂恢复机制"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-01-03</div><div class="title">每日基础技术总结 · 2024-01-03 · Zookeeper ZAB 协议的 Epoch 轮次管理与脑裂恢复机制</div></div></a></div><div><a href="/2024/02/05/foundation/2024-02-05-foundation-consistent-hashing-virtual-nodes/" title="每日基础技术总结 · 2024-02-05 · 一致性哈希与虚拟节点"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-02-05</div><div class="title">每日基础技术总结 · 2024-02-05 · 一致性哈希与虚拟节点</div></div></a></div><div><a href="/2024/03/04/foundation/2024-03-04-foundation-rocketmq-half-message-op-message/" title="每日基础技术总结 · 2024-03-04 · RocketMQ 事务消息：Half Message 与 Op Message"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-03-04</div><div class="title">每日基础技术总结 · 2024-03-04 · RocketMQ 事务消息：Half Message 与 Op Message</div></div></a></div><div><a href="/2024/06/23/foundation/2024-06-23-foundation-http-2-hpack/" title="每日基础技术总结 · 2024-06-23 · HTTP&#x2F;2 HPACK 头压缩与动态表更新"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-06-23</div><div class="title">每日基础技术总结 · 2024-06-23 · HTTP&#x2F;2 HPACK 头压缩与动态表更新</div></div></a></div><div><a href="/2024/08/14/foundation/2024-08-14-foundation-mysql-redo-log-binlog/" title="每日基础技术总结 · 2024-08-14 · MySQL redo log 与 binlog 的两阶段提交"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-14</div><div class="title">每日基础技术总结 · 2024-08-14 · MySQL redo log 与 binlog 的两阶段提交</div></div></a></div><div><a href="/2024/08/16/foundation/2024-08-16-foundation-innodb-buffer-pool-lru/" title="每日基础技术总结 · 2024-08-16 · InnoDB Buffer Pool 的冷热分离 LRU 与预读"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-16</div><div class="title">每日基础技术总结 · 2024-08-16 · InnoDB Buffer Pool 的冷热分离 LRU 与预读</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">906</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">112</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-01-%C2%B7-TCP-Selective-Acknowledgment-SACK-%E5%AF%B9%E9%87%8D%E4%BC%A0%E6%95%88%E7%8E%87%E7%9A%84%E6%8F%90%E5%8D%87"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.1.3.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.1.4.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/foundation/2026-12-01-foundation-js-uncaught-exception-propagation/" title="每日基础技术总结 · 2026-12-01 · JavaScript Error Handling：Uncaught Exception 的传播路径与捕获窗口">每日基础技术总结 · 2026-12-01 · JavaScript Error Handling：Uncaught Exception 的传播路径与捕获窗口</a><time datetime="2026-11-30T23:03:23.000Z" title="发表于 2026-12-01 07:03:23">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/daily/2026-12-01-workbench-daily/" title="工作台日报 · 2026-12-01">工作台日报 · 2026-12-01</a><time datetime="2026-11-30T23:03:23.000Z" title="发表于 2026-12-01 07:03:23">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/foundation/2026-12-01-foundation-tcp-sack-retransmission-efficiency/" title="每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升">每日基础技术总结 · 2026-12-01 · TCP Selective Acknowledgment(SACK)对重传效率的提升</a><time datetime="2026-11-30T23:03:23.000Z" title="发表于 2026-12-01 07:03:23">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/foundation/2026-12-01-foundation-websocket-text-binary-frame-decode/" title="每日基础技术总结 · 2026-12-01 · WebSocket二进制数据帧与文本数据帧在解码端的类型区分与异常处理">每日基础技术总结 · 2026-12-01 · WebSocket二进制数据帧与文本数据帧在解码端的类型区分与异常处理</a><time datetime="2026-11-30T23:03:23.000Z" title="发表于 2026-12-01 07:03:23">2026-12-01</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/foundation/2026-11-30-foundation-mdc-thread-context-cleanup/" title="每日基础技术总结 · 2026-11-30 · 微服务链路日志关联：MDC上下文在多线程环境的清理">每日基础技术总结 · 2026-11-30 · 微服务链路日志关联：MDC上下文在多线程环境的清理</a><time datetime="2026-11-29T23:02:49.000Z" title="发表于 2026-11-30 07:02:49">2026-11-30</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/30/foundation/2026-11-30-foundation-http2-max-concurrent-streams/" title="每日基础技术总结 · 2026-11-30 · HTTP/2 SETTINGS参数交换中对最大并发流（MAX_CONCURRENT_STREAMS）的限制影响">每日基础技术总结 · 2026-11-30 · HTTP/2 SETTINGS参数交换中对最大并发流（MAX_CONCURRENT_STREAMS）的限制影响</a><time datetime="2026-11-29T23:02:49.000Z" title="发表于 2026-11-30 07:02:49">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
