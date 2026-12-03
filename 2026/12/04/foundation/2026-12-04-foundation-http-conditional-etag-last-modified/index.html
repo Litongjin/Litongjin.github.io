@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑📚 今日主题 HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑（网络基础）  1. 核心概念速览HTTP 条件">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-http-conditional-etag-last-modified/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑📚 今日主题 HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑（网络基础）  1. 核心概念速览HTTP 条件">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-03T23:02:33.000Z">
+<meta property="article:modified_time" content="2026-12-03T23:20:01.718Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="网络基础">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-http-conditional-etag-last-modified/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-04 07:20:01'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">918</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">114</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-03T23:20:01.718Z" title="更新于 2026-12-04 07:20:01">2026-12-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-04-·-HTTP-ETag与Last-Modified联合使用的条件请求（If-None-Match-If-Modified-Since）逻辑"><a href="#每日基础技术总结-·-2026-12-04-·-HTTP-ETag与Last-Modified联合使用的条件请求（If-None-Match-If-Modified-Since）逻辑" class="headerlink" title="每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑"></a>每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑</strong>（网络基础）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><p>HTTP 条件请求是缓存验证机制：客户端在复用已缓存表示前，通过 If-None-Match 携带先前响应的 ETag 列表，或通过 If-Modified-Since 携带先前响应的 Last-Modified 时间；服务端将请求验证器与当前资源的 ETag&#x2F;Last-Modified 比较。若判定当前表示未变化，返回 304 Not Modified，无消息体，仅刷新缓存头部；若已变化或无法判定，返回 200 及新表示与新验证器。ETag 是资源表示的版本标识，强 ETag 要求字节级一致，弱 ETag W&#x2F; 仅保证语义等价；Last-Modified 是秒级 HTTP-date 元数据。联合使用时，If-None-Match 优先级高于 If-Modified-Since：只要请求携带 If-None-Match，服务端就以 ETag 匹配结果决定 304&#x2F;200，并忽略 If-Modified-Since；只有没有 If-None-Match 时才用时间比较。它解决的核心问题是：在不重新传输 body 的前提下确认缓存新鲜度，降低带宽、延迟与源站压力，同时维持缓存一致性。它位于应用层 HTTP 缓存、CDN revalidation、浏览器与 Service Worker 缓存、API 资源版本控制的核心路径；在 AI 服务中也对应模型权重、推理结果、静态资源的版本校验与边缘缓存失效问题。专业工程师必须掌握，因为它决定缓存正确性、并发更新安全性、跨代理与 CDN 的一致行为，是后端高可用与前端性能优化的底层协议基础。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><p>底层机制可抽象为状态机与比较函数。服务端为每个可缓存表示维护两个验证器：currentETag 与 currentLastModified。客户端缓存保存上次响应的验证器。下一次同 URI 请求进入 revalidation 时，浏览器或代理自动生成条件头。</p>
+<p>判定顺序：</p>
+<ol>
+<li>若请求存在 If-None-Match：解析 entity-tag 列表；对 currentETag 执行弱比较（去掉 W&#x2F; 前缀后 opaque 字符串相同即匹配）。匹配成功返回 304；匹配失败返回 200。此时即使 If-Modified-Since 表明未修改，也不得据此返回 304，因为 ETag 优先级更高。</li>
+<li>若请求不存在 If-None-Match 但存在 If-Modified-Since：将 currentLastModified 与 If-Modified-Since 比较。若 currentLastModified &lt;&#x3D; If-Modified-Since，返回 304；若 currentLastModified &gt; If-Modified-Since，返回 200。</li>
+<li>若两者均不存在：直接返回 200。</li>
+</ol>
+<p>304 的本质是「缓存头部续期指令」：客户端保留原 body，用 304 的 Cache-Control、Expires、ETag、Last-Modified 等头部替换缓存条目的元数据。200 则替换 body 与全部相关头部。</p>
+<p>与前端已有体系对比：</p>
+<ul>
+<li>前端构建产物的 contenthash 属于 URL 版本化：文件内容变化导致文件名变化，浏览器可长期强缓存；HTTP ETag 属于同一 URL 下的表示版本协商，适合动态资源、HTML、API JSON、未改名静态资源。</li>
+<li>Last-Modified 类似文件系统 mtime，但受 HTTP-date 秒级精度、服务器时钟、容器重建、复制文件、反向代理重写影响，可靠性低于 ETag。</li>
+<li>ETag 类似内容摘要或版本号，但协议上只是 opaque entity-tag，不规定生成算法；强 ETag 必须能证明表示字节等价，弱 ETag W&#x2F; 只能证明语义等价，不能用于需要字节一致的场景，例如 Range 合并、子资源完整性校验。</li>
+<li>浏览器自动 revalidation 类似前端 Service Worker 中 caches.match 后 fetch 验证；区别是 HTTP 条件请求由协议头部承载，跨浏览器、CDN、代理统一生效，不依赖 JS 运行时。</li>
+<li>与类型系统类比：TS interface 是编译期结构约束，Java interface 是名义类型约束；ETag&#x2F;Last-Modified 则是运行期资源状态约束，不参与静态类型检查，而是在网络 I&#x2F;O 边界上决定「是否复用已有字节」。</li>
+</ul>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br></pre></td><td class="code"><pre><span class="line">Node.js 原生验证示例：</span><br><span class="line">const http = require(&#x27;http&#x27;);</span><br><span class="line">let version = 1;</span><br><span class="line">let lastChanged = Date.now();</span><br><span class="line"></span><br><span class="line">function makeETag() &#123;</span><br><span class="line">  return JSON.stringify(&#x27;v&#x27; + version); // 生成强 ETag，运行时值为带双引号的字符串</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">function currentLastModified() &#123;</span><br><span class="line">  return new Date(lastChanged).toUTCString(); // HTTP-date，秒级精度</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">function normalizeETag(tag) &#123;</span><br><span class="line">  tag = tag.trim();</span><br><span class="line">  if (tag.indexOf(&#x27;W/&#x27;) === 0) &#123; return tag.slice(2); &#125; // If-None-Match 使用弱比较，忽略 W/ 前缀</span><br><span class="line">  return tag;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">const server = http.createServer(function (req, res) &#123;</span><br><span class="line">  const inm = req.headers[&#x27;if-none-match&#x27;];</span><br><span class="line">  const ims = req.headers[&#x27;if-modified-since&#x27;];</span><br><span class="line">  const etag = makeETag();</span><br><span class="line">  const lm = currentLastModified();</span><br><span class="line"></span><br><span class="line">  res.setHeader(&#x27;ETag&#x27;, etag);</span><br><span class="line">  res.setHeader(&#x27;Last-Modified&#x27;, lm);</span><br><span class="line">  res.setHeader(&#x27;Cache-Control&#x27;, &#x27;public, max-age=0, must-revalidate&#x27;);</span><br><span class="line"></span><br><span class="line">  if (inm) &#123;</span><br><span class="line">    const clientTags = inm.split(&#x27;,&#x27;);</span><br><span class="line">    let matched = false;</span><br><span class="line">    for (let i = 0; i &lt; clientTags.length; i++) &#123;</span><br><span class="line">      if (normalizeETag(clientTags[i]) === normalizeETag(etag)) &#123;</span><br><span class="line">        matched = true;</span><br><span class="line">        break;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    if (matched) &#123;</span><br><span class="line">      res.writeHead(304);</span><br><span class="line">      res.end();</span><br><span class="line">      return; // If-None-Match 命中：表示未变，返回 304，不发送 body</span><br><span class="line">    &#125;</span><br><span class="line">    // If-None-Match 存在但不匹配：按优先级忽略 If-Modified-Since，继续返回 200</span><br><span class="line">  &#125; else if (ims) &#123;</span><br><span class="line">    if (Date.parse(lm) &lt;= Date.parse(ims)) &#123;</span><br><span class="line">      res.writeHead(304);</span><br><span class="line">      res.end();</span><br><span class="line">      return; // 仅在无 ETag 条件头时使用 Last-Modified 判定</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  res.writeHead(200, &#123; &#x27;Content-Type&#x27;: &#x27;text/plain&#x27; &#125;);</span><br><span class="line">  res.end(&#x27;payload v&#x27; + version);</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line">server.listen(3000);</span><br><span class="line"></span><br><span class="line">实战验证步骤：</span><br><span class="line">1. 首次请求：curl -i http://localhost:3000，得到 200、ETag、Last-Modified。</span><br><span class="line">2. 使用返回的 ETag 发起条件请求：curl -i -H &#x27;If-None-Match: &quot;v1&quot;&#x27; http://localhost:3000，得到 304，无 body。</span><br><span class="line">3. 使用返回的 Last-Modified 且不带 If-None-Match：curl -i -H &#x27;If-Modified-Since: &lt;上次 Last-Modified&gt;&#x27; http://localhost:3000，得到 304。</span><br><span class="line">4. 同时携带错误 ETag 与旧的 If-Modified-Since：curl -i -H &#x27;If-None-Match: &quot;v0&quot;&#x27; -H &#x27;If-Modified-Since: &lt;旧时间&gt;&#x27; http://localhost:3000，得到 200，证明 If-None-Match 优先。</span><br><span class="line">5. 修改 version 或 lastChanged 后重复第 2 步，ETag 不再匹配，得到 200 与新验证器。</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><p>常见误区：</p>
+<ol>
+<li>把 304 当成返回了新的空 body 或缓存失效。304 的语义是本地缓存条目仍然有效，只需更新响应头部；如果客户端已经丢弃 body，例如内存缓存被清理、磁盘缓存被逐出，则不能仅凭 304 恢复内容，必须重新发起非条件请求获取 200。</li>
+<li>把 Last-Modified 当作可靠版本依据，或认为 If-None-Match 与 If-Modified-Since 是任一满足即 304。实际上秒级时间会漏掉同一秒内的修改，时钟偏移、容器重建、CDN 回源重写都会污染时间；协议上 If-None-Match 优先，存在且不匹配时应返回 200，而不是继续用时间判定为 304。</li>
+</ol>
+<p>进阶思考题：<br>假设同一资源由 N 个无共享状态的实例提供服务，实例 A 用本地文件 inode 加 mtime 生成 ETag，实例 B 用内容 SHA-1 生成 ETag，前面有无状态负载均衡。客户端第一次命中 A 获得 ETag-A，第二次命中 B 发送 If-None-Match: ETag-A。请推演可能出现的缓存抖动、错误 304 或 200、Range 与 gzip 变体不一致问题；若要保证正确性，验证器应如何设计，例如全局版本、内容摘要、变体维度、强弱选择；以及 Last-Modified 在该架构中是否还应作为主要条件请求依据？</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-http-conditional-etag-last-modified/">https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-http-conditional-etag-last-modified/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/">网络基础</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/04/daily/2026-12-04-workbench-daily/" title="工作台日报 · 2026-12-04"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">工作台日报 · 2026-12-04</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/04/foundation/2026-12-04-foundation-shared-worker-multi-tab-broadcast/" title="每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/01/20/foundation/2024-01-20-foundation-https-tls-1-3-pfs/" title="每日基础技术总结 · 2024-01-20 · HTTPS TLS 1.3 握手指令精简过程与前向安全性（PFS）实现"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-01-20</div><div class="title">每日基础技术总结 · 2024-01-20 · HTTPS TLS 1.3 握手指令精简过程与前向安全性（PFS）实现</div></div></a></div><div><a href="/2024/01/29/foundation/2024-01-29-foundation-least-connections-vs-weighted-round-robin/" title="每日基础技术总结 · 2024-01-29 · 负载均衡最少连接与加权轮询算法"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-01-29</div><div class="title">每日基础技术总结 · 2024-01-29 · 负载均衡最少连接与加权轮询算法</div></div></a></div><div><a href="/2024/02/26/foundation/2024-02-26-foundation-http-1-1-pipelining/" title="每日基础技术总结 · 2024-02-26 · HTTP&#x2F;1.1 的 Pipelining 与队头阻塞"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-02-26</div><div class="title">每日基础技术总结 · 2024-02-26 · HTTP&#x2F;1.1 的 Pipelining 与队头阻塞</div></div></a></div><div><a href="/2024/03/29/foundation/2024-03-29-foundation-tcp-syn-flood-syn-cookie/" title="每日基础技术总结 · 2024-03-29 · TCP SYN Flood 与 SYN Cookie 机制"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-03-29</div><div class="title">每日基础技术总结 · 2024-03-29 · TCP SYN Flood 与 SYN Cookie 机制</div></div></a></div><div><a href="/2024/05/08/foundation/2024-05-08-foundation-tcp-window-scaling/" title="每日基础技术总结 · 2024-05-08 · TCP 的窗口缩放（Window Scaling）与时间戳选项"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-05-08</div><div class="title">每日基础技术总结 · 2024-05-08 · TCP 的窗口缩放（Window Scaling）与时间戳选项</div></div></a></div><div><a href="/2024/05/20/foundation/2024-05-20-foundation-tcp-nagle-ack/" title="每日基础技术总结 · 2024-05-20 · TCP Nagle 算法与延迟 ACK 交互"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-05-20</div><div class="title">每日基础技术总结 · 2024-05-20 · TCP Nagle 算法与延迟 ACK 交互</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">918</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">114</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-04-%C2%B7-HTTP-ETag%E4%B8%8ELast-Modified%E8%81%94%E5%90%88%E4%BD%BF%E7%94%A8%E7%9A%84%E6%9D%A1%E4%BB%B6%E8%AF%B7%E6%B1%82%EF%BC%88If-None-Match-If-Modified-Since%EF%BC%89%E9%80%BB%E8%BE%91"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match&#x2F;If-Modified-Since）逻辑</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.1.3.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.1.4.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/daily/2026-12-04-workbench-daily/" title="工作台日报 · 2026-12-04">工作台日报 · 2026-12-04</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/foundation/2026-12-04-foundation-http-conditional-etag-last-modified/" title="每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑">每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/foundation/2026-12-04-foundation-shared-worker-multi-tab-broadcast/" title="每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信">每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/foundation/2026-12-04-foundation-kafka-offset-poll-sync/" title="每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题">每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/03/daily/2026-12-03-workbench-daily/" title="工作台日报 · 2026-12-03">工作台日报 · 2026-12-03</a><time datetime="2026-12-02T23:03:08.000Z" title="发表于 2026-12-03 07:03:08">2026-12-03</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/03/foundation/2026-12-03-foundation-css-filter-blend-compositing/" title="每日基础技术总结 · 2026-12-03 · CSS Filter 与 Blend Modes：像素级混合运算对合成层合成的要求">每日基础技术总结 · 2026-12-03 · CSS Filter 与 Blend Modes：像素级混合运算对合成层合成的要求</a><time datetime="2026-12-02T23:03:08.000Z" title="发表于 2026-12-03 07:03:08">2026-12-03</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>

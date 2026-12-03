@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题📚 今日主题 Kafka Consumer Offset提交偏移量与拉取数据的同步问题（后端基础）  1. 核心概念速览核心概念速览Kafka Consumer Offset 是 consumer group 在某个 partition 上的逻辑消费位点，语义上表示下一条待读取">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-kafka-offset-poll-sync/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题📚 今日主题 Kafka Consumer Offset提交偏移量与拉取数据的同步问题（后端基础）  1. 核心概念速览核心概念速览Kafka Consumer Offset 是 consumer group 在某个 partition 上的逻辑消费位点，语义上表示下一条待读取">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-03T23:02:33.000Z">
+<meta property="article:modified_time" content="2026-12-03T23:20:01.717Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="后端基础">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-kafka-offset-poll-sync/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-04 07:20:01'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">918</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">114</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-03T23:20:01.717Z" title="更新于 2026-12-04 07:20:01">2026-12-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-04-·-Kafka-Consumer-Offset提交偏移量与拉取数据的同步问题"><a href="#每日基础技术总结-·-2026-12-04-·-Kafka-Consumer-Offset提交偏移量与拉取数据的同步问题" class="headerlink" title="每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题"></a>每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>Kafka Consumer Offset提交偏移量与拉取数据的同步问题</strong>（后端基础）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><h1 id="核心概念速览"><a href="#核心概念速览" class="headerlink" title="核心概念速览"></a>核心概念速览</h1><p>Kafka Consumer Offset 是 consumer group 在某个 partition 上的逻辑消费位点，语义上表示下一条待读取记录的 offset。提交偏移量与拉取数据的同步问题，本质是分布式日志消费中两个副作用——从 broker fetch 记录、向 group coordinator 持久化位点——不在同一个原子事务内，因此提交时机决定投递语义：提交早于业务完成是至多一次，业务完成后提交是至少一次，只有把 offset 提交纳入与业务副作用同一事务才能实现端到端恰好一次。</p>
+<p>它位于消息系统可靠性模型的核心：broker 负责日志持久化，coordinator 负责位点持久化，应用负责业务幂等或事务边界。专业工程师必须掌握它，因为后端异步处理、流计算、AI 数据管道都依赖 offset 控制重放、补数、故障恢复和 exactly-once 边界；不理解该同步问题，就无法判断消息丢失、重复消费、rebalance 抖动和背压之间的因果关系。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><h1 id="底层原理剖析"><a href="#底层原理剖析" class="headerlink" title="底层原理剖析"></a>底层原理剖析</h1><ol>
+<li>两个独立状态通道</li>
+</ol>
+<ul>
+<li>poll：consumer 从 broker 的 partition log 拉取 records，并在本地维护 position，即下一次 fetch 的起始 offset。</li>
+<li>commit：consumer 向 group coordinator 发送 OffsetCommitRequest，coordinator 将 group、topic、partition 到 offset 的映射写入内部 topic __consumer_offsets。<br>两者没有共享锁，也没有天然事务；顺序、阻塞、回调时机决定一致性。</li>
+</ul>
+<ol start="2">
+<li><p>自动提交的竞态<br>enable.auto.commit&#x3D;true 时，consumer 后台线程按 auto.commit.interval.ms 提交最近 poll 到的位点。若应用仍在处理上一批 records，后台线程可能已经把位点推进到已拉取但未处理完成的位置；进程崩溃后，这些记录不会被再次 poll，形成至多一次语义。</p>
+</li>
+<li><p>手动同步提交的屏障<br>推荐模型是在同一消费线程内执行：<br>poll -&gt; 逐条或逐批处理 -&gt; 计算本次成功处理的最小连续 offset+1 -&gt; commitSync -&gt; 下一轮 poll。<br>commitSync 阻塞等待 coordinator 确认，形成程序顺序屏障；只要处理成功且提交成功，故障恢复时从 committed offset 继续，未提交部分会被重复消费，因此是至少一次。</p>
+</li>
+<li><p>手动异步提交的边界<br>commitAsync 不阻塞 poll，吞吐更高，但回调可能晚于下一轮 poll 或 rebalance。若多个异步提交并发完成，后发起的提交可能先返回，导致位点回退或被覆盖；必须按 partition 维护待提交 offset，并只在确认成功后推进 committed 视图。异步提交适合与幂等处理配合，不适合直接承载强顺序保证。</p>
+</li>
+<li><p>rebalance 与位点截断<br>partition revoked 时，consumer 必须停止拉取该分区并完成已处理记录的提交。若仍有未提交记录，新成员会从旧 committed offset 重新消费，造成重复；若在 revoked 前提交过宽位点，则造成丢失。max.poll.interval.ms 超时会触发 rebalance，此时长时间处理而未 poll 会让 coordinator 认为消费者失效。</p>
+</li>
+<li><p>与前端模型的对照<br>前端 async iterator 的 pull 模型与此相似：next 返回数据，ack 确认完成。区别在于浏览器的 ack 通常是本地内存或单一存储，而 Kafka 的 offset 是跨进程、跨故障域的持久化状态。TS interface 只是编译期形状约束，Java interface 是运行时类型契约；同理，Kafka 的已拉取只是客户端本地 position，已提交才是集群共识位点，二者不能混为一谈。</p>
+</li>
+</ol>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"># 基础代码与实战验证</span><br><span class="line"></span><br><span class="line">以下使用原生 KafkaConsumer 的最小顺序，验证 poll、process、commit 的同步关系。重点是：不要把 commit 交给后台线程，也不要在处理完成前提交。</span><br><span class="line"></span><br><span class="line">// 危险：自动提交可能与业务处理并发，形成至多一次</span><br><span class="line">// 配置前提：enable.auto.commit=true</span><br><span class="line">while (running) &#123;</span><br><span class="line">  ConsumerRecords&lt;String, String&gt; records = consumer.poll(Duration.ofMillis(100));</span><br><span class="line">  for (ConsumerRecord&lt;String, String&gt; record : records) &#123;</span><br><span class="line">    handle(record); // 若此处耗时或抛异常，后台线程可能已提交更靠后的 offset</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// 安全：同一线程内 poll -&gt; handle -&gt; commitSync，形成顺序屏障</span><br><span class="line">// 配置前提：enable.auto.commit=false</span><br><span class="line">while (running) &#123;</span><br><span class="line">  ConsumerRecords&lt;String, String&gt; records = consumer.poll(Duration.ofMillis(100));</span><br><span class="line">  Map&lt;TopicPartition, OffsetAndMetadata&gt; offsets = new HashMap&lt;&gt;();</span><br><span class="line"></span><br><span class="line">  for (ConsumerRecord&lt;String, String&gt; record : records) &#123;</span><br><span class="line">    handle(record); // 业务副作用必须幂等，或放入同一事务</span><br><span class="line">    TopicPartition tp = new TopicPartition(record.topic(), record.partition());</span><br><span class="line">    long nextOffset = record.offset() + 1; // committed offset 表示下一条待消费记录</span><br><span class="line">    offsets.merge(tp, new OffsetAndMetadata(nextOffset), (oldMeta, newMeta) -&gt;</span><br><span class="line">      new OffsetAndMetadata(Math.max(oldMeta.offset(), newMeta.offset())));</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  consumer.commitSync(offsets); // 阻塞等待 group coordinator 持久化位点；失败则抛出，不进入下一轮</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// 验证点</span><br><span class="line">// 1. 若 handle 抛异常，commitSync 不执行，故障重启后会从上次 committed offset 重新拉取，产生重复消费。</span><br><span class="line">// 2. 若 commitSync 成功但下游数据库写入未提交，仍会重复；因此 offset 提交只能保证 Kafka 侧位点一致，不能替代业务事务。</span><br><span class="line">// 3. 若把 commitSync 移到 handle 之前，则等价于先确认再处理，进程崩溃会丢失未处理记录。</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><h1 id="常见误区与进阶思考"><a href="#常见误区与进阶思考" class="headerlink" title="常见误区与进阶思考"></a>常见误区与进阶思考</h1><p>误区一：把 enable.auto.commit&#x3D;true 当作可靠默认值。自动提交提交的是最近 poll 到的本地位点，不是业务完成位点；当处理耗时超过提交间隔或发生异常时，它会越过未处理记录，造成消息丢失。生产环境若要求可恢复性，应关闭自动提交并显式控制位点。</p>
+<p>误区二：把 commitSync 等同于 exactly-once。commitSync 只保证 offset 持久化与当前线程处理顺序对齐；如果业务副作用不是幂等的，或者 offset 提交与数据库、外部服务写入不在同一事务中，故障恢复仍会重复。真正的端到端恰好一次需要事务型 producer&#x2F;consumer、幂等键或外部事务协调。</p>
+<p>思考题：consumer 拉取到某 partition 的 offset 10、11、12，处理 10 成功，处理 11 失败，处理 12 成功。若此时期望不丢不重，应该提交哪个 offset？为什么不能简单提交 12？</p>
+<p>答案要点：应提交 11，因为 committed offset 是下一条待消费位置；11 未成功，必须让故障恢复后从 11 重来。提交 12 会跳过 11，造成丢失。若要保留 12 的处理结果又不重复，需要业务侧幂等或事务记录每条 offset 的处理状态，而不是仅依赖单个连续位点。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-kafka-offset-poll-sync/">https://litongjin.github.io/2026/12/04/foundation/2026-12-04-foundation-kafka-offset-poll-sync/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E5%90%8E%E7%AB%AF%E5%9F%BA%E7%A1%80/">后端基础</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/04/foundation/2026-12-04-foundation-shared-worker-multi-tab-broadcast/" title="每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/03/daily/2026-12-03-workbench-daily/" title="工作台日报 · 2026-12-03"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">工作台日报 · 2026-12-03</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/01/03/foundation/2024-01-03-foundation-zookeeper-zab-epoch/" title="每日基础技术总结 · 2024-01-03 · Zookeeper ZAB 协议的 Epoch 轮次管理与脑裂恢复机制"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-01-03</div><div class="title">每日基础技术总结 · 2024-01-03 · Zookeeper ZAB 协议的 Epoch 轮次管理与脑裂恢复机制</div></div></a></div><div><a href="/2024/02/05/foundation/2024-02-05-foundation-consistent-hashing-virtual-nodes/" title="每日基础技术总结 · 2024-02-05 · 一致性哈希与虚拟节点"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-02-05</div><div class="title">每日基础技术总结 · 2024-02-05 · 一致性哈希与虚拟节点</div></div></a></div><div><a href="/2024/03/04/foundation/2024-03-04-foundation-rocketmq-half-message-op-message/" title="每日基础技术总结 · 2024-03-04 · RocketMQ 事务消息：Half Message 与 Op Message"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-03-04</div><div class="title">每日基础技术总结 · 2024-03-04 · RocketMQ 事务消息：Half Message 与 Op Message</div></div></a></div><div><a href="/2024/06/23/foundation/2024-06-23-foundation-http-2-hpack/" title="每日基础技术总结 · 2024-06-23 · HTTP&#x2F;2 HPACK 头压缩与动态表更新"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-06-23</div><div class="title">每日基础技术总结 · 2024-06-23 · HTTP&#x2F;2 HPACK 头压缩与动态表更新</div></div></a></div><div><a href="/2024/08/14/foundation/2024-08-14-foundation-mysql-redo-log-binlog/" title="每日基础技术总结 · 2024-08-14 · MySQL redo log 与 binlog 的两阶段提交"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-14</div><div class="title">每日基础技术总结 · 2024-08-14 · MySQL redo log 与 binlog 的两阶段提交</div></div></a></div><div><a href="/2024/08/16/foundation/2024-08-16-foundation-innodb-buffer-pool-lru/" title="每日基础技术总结 · 2024-08-16 · InnoDB Buffer Pool 的冷热分离 LRU 与预读"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-16</div><div class="title">每日基础技术总结 · 2024-08-16 · InnoDB Buffer Pool 的冷热分离 LRU 与预读</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">918</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">114</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-04-%C2%B7-Kafka-Consumer-Offset%E6%8F%90%E4%BA%A4%E5%81%8F%E7%A7%BB%E9%87%8F%E4%B8%8E%E6%8B%89%E5%8F%96%E6%95%B0%E6%8D%AE%E7%9A%84%E5%90%8C%E6%AD%A5%E9%97%AE%E9%A2%98"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">2.</span> <span class="toc-text">核心概念速览</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">2.0.1.</span> <span class="toc-text">2. 底层原理剖析</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">3.</span> <span class="toc-text">底层原理剖析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">3.0.1.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">3.0.2.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">4.</span> <span class="toc-text">常见误区与进阶思考</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/daily/2026-12-04-workbench-daily/" title="工作台日报 · 2026-12-04">工作台日报 · 2026-12-04</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/foundation/2026-12-04-foundation-http-conditional-etag-last-modified/" title="每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑">每日基础技术总结 · 2026-12-04 · HTTP ETag与Last-Modified联合使用的条件请求（If-None-Match/If-Modified-Since）逻辑</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/foundation/2026-12-04-foundation-shared-worker-multi-tab-broadcast/" title="每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信">每日基础技术总结 · 2026-12-04 · Web Workers SharedWorker：多标签页间共享逻辑与广播消息通信</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/04/foundation/2026-12-04-foundation-kafka-offset-poll-sync/" title="每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题">每日基础技术总结 · 2026-12-04 · Kafka Consumer Offset提交偏移量与拉取数据的同步问题</a><time datetime="2026-12-03T23:02:33.000Z" title="发表于 2026-12-04 07:02:33">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/03/daily/2026-12-03-workbench-daily/" title="工作台日报 · 2026-12-03">工作台日报 · 2026-12-03</a><time datetime="2026-12-02T23:03:08.000Z" title="发表于 2026-12-03 07:03:08">2026-12-03</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/03/foundation/2026-12-03-foundation-css-filter-blend-compositing/" title="每日基础技术总结 · 2026-12-03 · CSS Filter 与 Blend Modes：像素级混合运算对合成层合成的要求">每日基础技术总结 · 2026-12-03 · CSS Filter 与 Blend Modes：像素级混合运算对合成层合成的要求</a><time datetime="2026-12-02T23:03:08.000Z" title="发表于 2026-12-03 07:03:08">2026-12-03</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
