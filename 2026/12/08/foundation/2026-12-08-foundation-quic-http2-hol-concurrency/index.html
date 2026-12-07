@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-08 · HTTP/2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-08 · HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现📚 今日主题 HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现（网络基础）  1. 核心概念速览HTTP&#x2F;2 在单条 TCP 连接上用 Stream ID 多路复用 HEA">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-08 · HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/08/foundation/2026-12-08-foundation-quic-http2-hol-concurrency/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-08 · HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现📚 今日主题 HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现（网络基础）  1. 核心概念速览HTTP&#x2F;2 在单条 TCP 连接上用 Stream ID 多路复用 HEA">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-07T23:01:54.000Z">
+<meta property="article:modified_time" content="2026-12-07T23:19:03.852Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="网络基础">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/08/foundation/2026-12-08-foundation-quic-http2-hol-concurrency/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-08 · HTTP/2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-08 07:19:03'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">933</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">118</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-08 · HTTP/2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-07T23:01:54.000Z" title="发表于 2026-12-08 07:01:54">2026-12-08</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-07T23:19:03.852Z" title="更新于 2026-12-08 07:19:03">2026-12-08</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-08 · HTTP/2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-08-·-HTTP-2-Head-of-Line-Blocking在UDP层面的缓解与QUIC帧级并发的实现"><a href="#每日基础技术总结-·-2026-12-08-·-HTTP-2-Head-of-Line-Blocking在UDP层面的缓解与QUIC帧级并发的实现" class="headerlink" title="每日基础技术总结 · 2026-12-08 · HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现"></a>每日基础技术总结 · 2026-12-08 · HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现</strong>（网络基础）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><p>HTTP&#x2F;2 在单条 TCP 连接上用 Stream ID 多路复用 HEADERS&#x2F;DATA 帧，解决 HTTP&#x2F;1.1 的连接级并发不足；但 TCP 是全局有序字节流，接收端只有序列号连续才能向上传递字节。因此任意 TCP 段丢失都会阻塞后续所有 HTTP&#x2F;2 帧，即使它们属于其他 Stream，这就是传输层 Head-of-Line Blocking。<br>QUIC 运行在 UDP 数据报之上，自建可靠传输层，并把有序交付域从连接级缩小到 Stream 级：每个 Stream 拥有独立的 offset、重传队列、流控窗口和乱序缓冲区。丢包只阻塞该丢包所承载 Stream 的连续交付，其他 Stream 的帧仍可解析并提交给 HTTP&#x2F;3。<br>它解决的问题是：在保持可靠传输与 TLS 安全语义的同时，降低多请求共享连接时的尾延迟，并支持连接迁移、0-RTT、加密传输头部。<br>它在体系中的位置是传输层与应用层边界，替代 TCP + TLS + HTTP&#x2F;2 的组合；对 AI 流式推理、实时通信、低延迟 RPC、浏览器网络栈和云原生网关都是关键基础。<br>专业工程师必须掌握它，是因为多路复用并不等于无队头阻塞；真正的并发能力取决于底层交付语义、丢包恢复单位和状态机边界。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><p>一、HTTP&#x2F;2 的瓶颈不在帧层，而在 TCP 交付语义<br>HTTP&#x2F;2 帧包含 Stream ID、Frame Type、Flags、Length、Payload。发送端可以把多个 Stream 的帧交错写入同一个 TCP 连接。但 TCP 只暴露一个字节序列：Seq Number 全局递增，接收端 socket 必须等所有更早字节到齐或重传成功后，才把后续字节交给应用层。<br>结果：Stream A 的一个 TCP 段丢失，会导致 Stream B 已到达的 DATA 帧停留在内核 TCP 缓冲区，无法进入 HTTP&#x2F;2 帧解析器。</p>
+<p>二、QUIC 的交付单元从字节流变成数据报内的帧<br>QUIC Packet 封装在 UDP Datagram 中，包含 Packet Number 和若干 Frame。关键 STREAM Frame 字段：Stream ID、Offset、Length、Data、FIN。<br>接收端维护两套状态：</p>
+<ol>
+<li>Connection-level Packet Number Space：用于 ACK、去重、密钥保护、丢包探测和拥塞控制。</li>
+<li>Stream-level Offset Space：用于每个 Stream 的有序交付、流控和消息重组。<br>因此 Packet Number 乱序不直接阻塞上层；只要某个 Stream 的 Offset 连续，该 Stream 的数据就可以提交给 HTTP&#x2F;3。</li>
+</ol>
+<p>三、丢包恢复按帧&#x2F;字节重传，而不是按全局字节流阻塞<br>发送端记录 sent_packets: packet_number -&gt; frames。收到 ACK Range 后，将已确认帧标记为 acknowledged，将超时或乱序推断出的包标记为 lost。<br>对于 lost 的 STREAM Frame，QUIC 不一定原样重发旧 Packet，而是在新 Packet 中重传仍未被确认的 Stream 数据，保持相同 Stream ID 与 Offset 语义。控制帧按类型重传，例如 ACK、MAX_DATA、STREAM_DATA_BLOCKED。<br>这使丢包影响范围限定在相关 Stream；其他 Stream 的已到达帧可以继续交付。</p>
+<p>四、帧级并发的调度机制<br>发送端拥塞窗口控制在途 Packet 数量或字节数，调度器可以从多个 ready streams 中选取帧打包。接收端解析 Packet 后，把 STREAM Frame 放入对应 Stream 的 reorder buffer；当 recv_offset 与当前帧 Offset 对齐时，连续提交给上层，并推进 recv_offset。<br>HTTP&#x2F;3 进一步把一个请求&#x2F;响应映射到一个双向 QUIC Stream，头部压缩 QPACK 使用独立 Stream。于是多个 HTTP 请求不再共享同一条 TCP 字节序列，而是共享同一个 QUIC 连接下的多个独立 Stream 状态机。</p>
+<p>五、与前端已有概念的异同<br>前端常把 HTTP&#x2F;2 多路复用理解为并发，但它是逻辑并发：浏览器可以在一个连接上交错发送多个 fetch 的帧，底层 TCP 仍然是串行交付。<br>类比接口机制：TypeScript interface 更像编译期结构约束，运行时没有独立实体；HTTP&#x2F;2 Stream 在传输层视角也主要是一个应用层标识，真正能否交付仍受 TCP 全局序列约束。<br>Java interface 背后可以有真实运行时实现、方法表和动态分派；QUIC Stream 则是传输层运行时对象，拥有独立状态机、缓冲区、流控信用和重传队列。<br>这个差异对应协议本质变化：从「一个连接上的逻辑复用」升级为「一个连接内的多状态机物理并发」。</p>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line"># 纯内存模拟：验证 TCP 全局有序导致 HTTP/2 HoL，QUIC 按 stream offset 独立交付</span><br><span class="line"># 不依赖网络库，只表达交付语义</span><br><span class="line"></span><br><span class="line">def deliver_over_tcp(received_segments):</span><br><span class="line">    # received_segments: &#123;global_seq: (stream_id, payload) 或 None 表示丢失&#125;</span><br><span class="line">    next_seq = 0</span><br><span class="line">    delivered = []</span><br><span class="line">    while next_seq in received_segments:</span><br><span class="line">        item = received_segments[next_seq]</span><br><span class="line">        if item is None:</span><br><span class="line">            # TCP 发现空洞：后续所有字节都不能交给 HTTP/2 帧解析器</span><br><span class="line">            break</span><br><span class="line">        stream_id, payload = item</span><br><span class="line">        delivered.append((stream_id, payload))</span><br><span class="line">        next_seq += len(payload)</span><br><span class="line">    return delivered</span><br><span class="line"></span><br><span class="line">def deliver_over_quic(stream_segments):</span><br><span class="line">    # stream_segments: &#123;stream_id: &#123;offset: payload 或 None&#125;&#125;</span><br><span class="line">    delivered = []</span><br><span class="line">    for stream_id, segments in stream_segments.items():</span><br><span class="line">        next_offset = 0</span><br><span class="line">        while next_offset in segments:</span><br><span class="line">            payload = segments[next_offset]</span><br><span class="line">            if payload is None:</span><br><span class="line">                # 仅阻塞该 stream；其他 stream 的 while 循环不受影响</span><br><span class="line">                break</span><br><span class="line">            delivered.append((stream_id, payload))</span><br><span class="line">            next_offset += len(payload)</span><br><span class="line">    return delivered</span><br><span class="line"></span><br><span class="line"># 场景：S1 的第一段后出现丢包，S2 的数据已到达</span><br><span class="line">tcp_segments = &#123;</span><br><span class="line">    0: (&#x27;S1&#x27;, b&#x27;A0&#x27;),       # S1 偏移 0，长度 2</span><br><span class="line">    2: None,                # S1 后续段丢失，形成 TCP 全局空洞</span><br><span class="line">    4: (&#x27;S2&#x27;, b&#x27;B0&#x27;),       # S2 数据在全局 seq 4，但因空洞无法交付</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">quic_segments = &#123;</span><br><span class="line">    &#x27;S1&#x27;: &#123;0: b&#x27;A0&#x27;, 2: None&#125;,  # S1 内部 offset 空洞</span><br><span class="line">    &#x27;S2&#x27;: &#123;0: b&#x27;B0&#x27;&#125;,           # S2 独立 offset 空间，可立即交付</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">print(&#x27;TCP:&#x27;, deliver_over_tcp(tcp_segments))   # 只交付 S1 的 A0</span><br><span class="line">print(&#x27;QUIC:&#x27;, deliver_over_quic(quic_segments)) # 交付 S1 的 A0 和 S2 的 B0</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><p>误区一：认为 QUIC 彻底消除所有 Head-of-Line Blocking。<br>QUIC 消除的是跨 Stream 的传输层 HoL，不是所有阻塞。同一个 Stream 内仍必须按 Offset 有序交付；若某个响应的 HEADERS 或关键 DATA 丢失，该请求&#x2F;响应自身仍会停顿。连接级控制帧、握手状态、拥塞窗口、QPACK 动态表依赖也可能造成局部阻塞。准确表述是：QUIC 把队头阻塞域从 TCP 连接缩小到 QUIC Stream。</p>
+<p>误区二：认为 QUIC 只是 HTTP&#x2F;2 换成 UDP，或 UDP 天然带来并发。<br>UDP 只提供不可靠、无序、无流控的数据报边界。QUIC 的并发能力来自其自建机制：Packet Number 空间、ACK Range、丢包检测、按 Stream 的乱序缓冲、流控信用、拥塞控制、TLS 1.3 集成和连接迁移。若把这些状态机忽略，就会把尾延迟问题错误归因于「UDP 不够可靠」或「HTTP&#x2F;3 自动更快」。</p>
+<p>进阶思考题：<br>QUIC 的 Packet Number 是连接级全局递增的，而 Stream Offset 是每个 Stream 局部递增的。为什么全局 Packet Number 乱序或丢包不会重新引入 TCP 式的全局队头阻塞？请从接收端提交条件、ACK 的作用边界、STREAM Frame 的重传单位三个层面说明。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/08/foundation/2026-12-08-foundation-quic-http2-hol-concurrency/">https://litongjin.github.io/2026/12/08/foundation/2026-12-08-foundation-quic-http2-hol-concurrency/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/">网络基础</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/08/daily/2026-12-08-workbench-daily/" title="工作台日报 · 2026-12-08"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">工作台日报 · 2026-12-08</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/07/foundation/2026-12-07-foundation-grpc-context-timeout-cancel-propagation/" title="每日基础技术总结 · 2026-12-07 · gRPC Context超时可嵌套取消的传播路径与控制"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-07 · gRPC Context超时可嵌套取消的传播路径与控制</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/01/20/foundation/2024-01-20-foundation-https-tls-1-3-pfs/" title="每日基础技术总结 · 2024-01-20 · HTTPS TLS 1.3 握手指令精简过程与前向安全性（PFS）实现"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-01-20</div><div class="title">每日基础技术总结 · 2024-01-20 · HTTPS TLS 1.3 握手指令精简过程与前向安全性（PFS）实现</div></div></a></div><div><a href="/2024/01/29/foundation/2024-01-29-foundation-least-connections-vs-weighted-round-robin/" title="每日基础技术总结 · 2024-01-29 · 负载均衡最少连接与加权轮询算法"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-01-29</div><div class="title">每日基础技术总结 · 2024-01-29 · 负载均衡最少连接与加权轮询算法</div></div></a></div><div><a href="/2024/02/26/foundation/2024-02-26-foundation-http-1-1-pipelining/" title="每日基础技术总结 · 2024-02-26 · HTTP&#x2F;1.1 的 Pipelining 与队头阻塞"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-02-26</div><div class="title">每日基础技术总结 · 2024-02-26 · HTTP&#x2F;1.1 的 Pipelining 与队头阻塞</div></div></a></div><div><a href="/2024/03/29/foundation/2024-03-29-foundation-tcp-syn-flood-syn-cookie/" title="每日基础技术总结 · 2024-03-29 · TCP SYN Flood 与 SYN Cookie 机制"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-03-29</div><div class="title">每日基础技术总结 · 2024-03-29 · TCP SYN Flood 与 SYN Cookie 机制</div></div></a></div><div><a href="/2024/05/08/foundation/2024-05-08-foundation-tcp-window-scaling/" title="每日基础技术总结 · 2024-05-08 · TCP 的窗口缩放（Window Scaling）与时间戳选项"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-05-08</div><div class="title">每日基础技术总结 · 2024-05-08 · TCP 的窗口缩放（Window Scaling）与时间戳选项</div></div></a></div><div><a href="/2024/05/20/foundation/2024-05-20-foundation-tcp-nagle-ack/" title="每日基础技术总结 · 2024-05-20 · TCP Nagle 算法与延迟 ACK 交互"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-05-20</div><div class="title">每日基础技术总结 · 2024-05-20 · TCP Nagle 算法与延迟 ACK 交互</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">933</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">118</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-08-%C2%B7-HTTP-2-Head-of-Line-Blocking%E5%9C%A8UDP%E5%B1%82%E9%9D%A2%E7%9A%84%E7%BC%93%E8%A7%A3%E4%B8%8EQUIC%E5%B8%A7%E7%BA%A7%E5%B9%B6%E5%8F%91%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-08 · HTTP&#x2F;2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.1.3.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.1.4.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/08/foundation/2026-12-08-foundation-http2-settings-max-concurrent-streams/" title="每日基础技术总结 · 2026-12-08 · HTTP/2 Settings帧交互参数调整对并发连接数的影响">每日基础技术总结 · 2026-12-08 · HTTP/2 Settings帧交互参数调整对并发连接数的影响</a><time datetime="2026-12-07T23:01:54.000Z" title="发表于 2026-12-08 07:01:54">2026-12-08</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/08/foundation/2026-12-08-foundation-redis-rdb-fork-cow/" title="每日基础技术总结 · 2026-12-08 · Redis RDB 快照生成的 fork() 语义与 Copy-on-Write 内存共享开销分析">每日基础技术总结 · 2026-12-08 · Redis RDB 快照生成的 fork() 语义与 Copy-on-Write 内存共享开销分析</a><time datetime="2026-12-07T23:01:54.000Z" title="发表于 2026-12-08 07:01:54">2026-12-08</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/08/daily/2026-12-08-workbench-daily/" title="工作台日报 · 2026-12-08">工作台日报 · 2026-12-08</a><time datetime="2026-12-07T23:01:54.000Z" title="发表于 2026-12-08 07:01:54">2026-12-08</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/08/foundation/2026-12-08-foundation-quic-http2-hol-concurrency/" title="每日基础技术总结 · 2026-12-08 · HTTP/2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现">每日基础技术总结 · 2026-12-08 · HTTP/2 Head-of-Line Blocking在UDP层面的缓解与QUIC帧级并发的实现</a><time datetime="2026-12-07T23:01:54.000Z" title="发表于 2026-12-08 07:01:54">2026-12-08</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/07/foundation/2026-12-07-foundation-grpc-context-timeout-cancel-propagation/" title="每日基础技术总结 · 2026-12-07 · gRPC Context超时可嵌套取消的传播路径与控制">每日基础技术总结 · 2026-12-07 · gRPC Context超时可嵌套取消的传播路径与控制</a><time datetime="2026-12-07T01:38:04.000Z" title="发表于 2026-12-07 09:38:04">2026-12-07</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/07/daily/2026-12-07-workbench-daily/" title="工作台日报 · 2026-12-07">工作台日报 · 2026-12-07</a><time datetime="2026-12-07T01:38:04.000Z" title="发表于 2026-12-07 09:38:04">2026-12-07</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
