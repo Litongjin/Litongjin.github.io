@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明📚 今日主题 Huffman 编码的前缀性质验证与贪心策略的正确性证明（算法与数据结构）  1. 核心概念速览定义。 给定信源符号集 S&#x3D;{s₁…sₙ} 与权重（频次或概率）w:S→ℝ⁺，构造单射 c:S→{0,1}*，使总代价 Σ w(s)·|c(s)| 最小，且满足前缀约束（pr">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/16/foundation/2026-12-16-foundation-huffman-prefix-greedy-proof/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明📚 今日主题 Huffman 编码的前缀性质验证与贪心策略的正确性证明（算法与数据结构）  1. 核心概念速览定义。 给定信源符号集 S&#x3D;{s₁…sₙ} 与权重（频次或概率）w:S→ℝ⁺，构造单射 c:S→{0,1}*，使总代价 Σ w(s)·|c(s)| 最小，且满足前缀约束（pr">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-15T23:02:32.000Z">
+<meta property="article:modified_time" content="2026-12-15T23:07:44.977Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="算法与数据结构">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/16/foundation/2026-12-16-foundation-huffman-prefix-greedy-proof/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-16 07:07:44'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">963</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">122</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-15T23:02:32.000Z" title="发表于 2026-12-16 07:02:32">2026-12-16</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-15T23:07:44.977Z" title="更新于 2026-12-16 07:07:44">2026-12-16</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-16-·-Huffman-编码的前缀性质验证与贪心策略的正确性证明"><a href="#每日基础技术总结-·-2026-12-16-·-Huffman-编码的前缀性质验证与贪心策略的正确性证明" class="headerlink" title="每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明"></a>每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>Huffman 编码的前缀性质验证与贪心策略的正确性证明</strong>（算法与数据结构）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><p><strong>定义。</strong> 给定信源符号集 S&#x3D;{s₁…sₙ} 与权重（频次或概率）w:S→ℝ⁺，构造单射 c:S→{0,1}*，使总代价 Σ w(s)·|c(s)| 最小，且满足<strong>前缀约束</strong>（prefix-free）：∀s≠t，c(s) 不是 c(t) 的前缀。</p>
+<p><strong>本质。</strong> 前缀约束 ⟺ 码字集合等于某棵满二叉树的<strong>叶节点集合</strong> ⟺ 解码是比特流驱动的确定性状态转移（DFA 语义）：从根逐位下行，命中叶即输出并复位，不回溯、不需要分隔符、单比特错误不会引起后续错位扩散（只会局部失步）。构造机制是<strong>自底向上的贪心合并</strong>：每步取权重最小的两个节点合成父节点（权重相加），重复 n−1 次；用二叉堆实现 O(n log n)。</p>
+<p><strong>它解决什么问题。</strong> 变长编码的唯一风险是可解码性：变长 ⟹ 需要边界信息。前缀约束是「用结构消除边界」的最省做法，代价为零（不占任何比特）；而 Huffman 在此约束下把平均码长压到 Shannon 熵附近，给出构造性证明 H(S) ≤ L &lt; H(S)+1。</p>
+<p><strong>在体系中的位置。</strong> 三层：(1) 信息论层，Shannon 信源编码定理的构造性实现，熵是可压缩性的下界，Huffman 是逼近该下界的第一个实用算法；(2) 工程层，压缩管道的<strong>熵编码末端</strong>：DEFLATE 的 literal&#x2F;length 码、JPEG 的 DC&#x2F;AC 表、HTTP&#x2F;2 HPACK 的静态 Huffman 表、Brotli 的内建码表，前端拿到的每一个 gzip&#x2F;br 响应体都是 LZ77 + Huffman 的产物；(3) 算法层，是「贪心可证最优」的极少数范本之一，且其正确性<strong>不属于拟阵（matroid）框架</strong>，必须用交换论证单独证明——这是它与 Kruskal&#x2F;Prim（可用 graphic matroid 统一）在方法论上的根本差别。</p>
+<p><strong>为什么必须掌握。</strong> 它同时承载三个可迁移的判断力：前缀自由 ⟺ 树 ⟺ 确定解码这一等价链条（同构于 trie &#x2F; 路由前缀匹配 &#x2F; 编译原理的 DFA-NFA 区分）；贪心正确性的证明结构（交换论证 + 最优子结构 + 归纳）；以及「模型假设决定上界」这一压缩与 AI 领域共通的思维方式（Huffman 假设符号独立同分布，BPE 假设序列局部共现，LLM 的 tokenizer 正是后者的自底向上合并变体）。不懂它，就看不懂 HTTP 压缩为何对小响应体反而变大，也看不懂 tokenizer 与熵编码在结构上的亲缘关系。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><p><strong>一、前缀性质与树结构的等价（结构性证明）</strong><br>设 C⊂{0,1}*。命题：C 前缀自由 ⟺ C 是某棵满二叉树的叶集合。<br>(⇐) 叶节点之间不存在祖先—后代关系，而「x 是 y 的前缀」⟺「x 对应节点是 y 的祖先」。<br>(⇒) 把每个码字按位挂到深度 |c| 的节点，前缀自由意味着任何码字都不在另一码字的路径上，被占用节点全为叶，剪掉空分支即得满二叉树。<br>推论：<strong>前缀性质不是编码过程的额外检查项，而是树结构自动蕴含的不变量</strong>——只要码字只写在叶上，它就必然成立。</p>
+<p><strong>二、Kraft 不等式：存在性判据</strong><br>前缀码存在 ⟺ Σᵢ2^(−lᵢ) ≤ 1（Kraft）。Huffman 树恒取<strong>等号</strong>（满二叉树每个内部节点恰有两子），说明其解位于可行域边界：没有浪费的编码空间可供缩短任一码字。<br>McMillan 定理：该不等式对「唯一可译码」同样必要，因此限定在<strong>前缀码</strong>空间内搜索不损失最优性——这是允许我们只在树空间中搜索的关键前提。</p>
+<p><strong>三、贪心正确性：交换论证 + 最优子结构 + 归纳</strong><br>记 C(T)&#x3D;Σwᵢdᵢ。</p>
+<ul>
+<li>引理1（最深叶成对）：任一满二叉树中，深度最大的叶子必有一个同为最深叶的兄弟。</li>
+<li>引理2（贪心选择性质）：设 x,y 为权重最小的两个符号，则存在最优树使 x,y 为最深的一对兄弟叶。<br>证：取最优树 T，令 u,v 为最深兄弟叶。把 x 与 u 对调（必要时再对调 y 与 v），代价增量<br>Δ &#x3D; wₓd_u + w_udₓ − wₓdₓ − w_ud_u &#x3D; (w_u − wₓ)(dₓ − d_u) ≤ 0，<br>因为 w_u ≥ wₓ（x 最小）且 d_u ≥ dₓ（u 最深）。交换后仍最优，故存在含该贪心选择的最优解。</li>
+<li>引理3（最优子结构）：将 x,y 合并为新符号 z（权重 wₓ+w_y）得子问题 P′，则 C(T)&#x3D;C(T′)+wₓ+w_y（两条入边各被两个叶子各计一次）。故 P 与 P′ 的最优树一一对应。</li>
+<li>归纳：n&#x3D;2 平凡；由引理2可把某最优解的首步固定为「合并两个最小权重」，再由引理3归约到 n−1 ⟹ 贪心每一步都不排除任何最优解 ⟹ 输出全局最优。<br><strong>注意证明的脆弱点</strong>：全部依赖「最深叶可被最轻符号占据」这一具体结构，不是「贪心普遍有效」的例证（0&#x2F;1 背包、找零问题的贪心立即失效）。</li>
+</ul>
+<p><strong>四、复杂度与工程实现要点</strong></p>
+<ul>
+<li>线性扫描取最小：O(n²)；二叉堆：O(n) 建堆 + (n−1) 次 push&#x2F;pop → O(n log n)。</li>
+<li>权重为小整数时可用双队列法（排序一次后，一个队列放叶子、一个放合并产物，两者均单调）→ O(n log n) 排序主导 + O(n) 合并。</li>
+<li>解码 O(比特数)，与字母表大小无关（对照「逐个比对码表」的 O(n·L)）。</li>
+<li>码表开销：直接传权重需 O(n log W) 位；工程上用 <strong>canonical Huffman</strong>（只传各码长的出现次数，再按「长度升序 + 符号升序」规则唯一重建）把头部压到 O(n)。权重相同时树不唯一，canonical 化正是为了把「码长集合」变成跨实现的唯一约定。</li>
+</ul>
+<p><strong>五、与前端已有知识的结构对照</strong></p>
+<ul>
+<li><strong>解码 &#x3D; 在 trie 上跑 DFA</strong>：比特流驱动状态转移，命中叶输出并复位，无回溯、无分隔符。对照 JS 正则的<strong>回溯</strong>引擎与 RE2 的 Thompson 构造——前缀码强制了「确定 + 无回溯」，与「变长码必须带显式分隔符」是同一约束的两种表述。</li>
+<li><strong>与 Vue Router 的 path 匹配、IP 路由的最长前缀匹配同构</strong>：都是在前缀树空间上用锚点消除歧义；区别是路由需要「最长前缀匹配」（多命中取最长），Huffman 靠「码字只落在叶」保证<strong>唯一命中</strong>，不需要优先级规则。</li>
+<li><strong>与 TS interface &#x2F; Java interface 的对照</strong>（借用你熟悉的类型系统语境）：TS 接口是纯编译期结构约束，类型擦除后运行时零痕迹；Java 接口是运行时契约，落到常量池 + 方法表 + invokeinterface 动态分派。前缀码更接近<strong>后者且更强</strong>：它不是「类型检查」（失败可抛错、可降级），而是<strong>协议不变量</strong>——解码器作为运行时实体必须在每一步维持它，一旦破坏就是信息静默丢失而非异常。</li>
+<li><strong>与 BPE（LLM tokenizer）的对照</strong>：同为自底向上合并，Huffman 合并「全局权重最小的两个符号」（对<strong>分布</strong>建模，与序无关），因此码本前缀自由、解码无歧义；BPE 合并「序列中最频繁的<strong>相邻 pair</strong>」（对<strong>转移</strong>建模，与序强相关），因此词表非前缀自由，解码必须退化为最长匹配 &#x2F; merge-rank 优先。</li>
+</ul>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br></pre></td><td class="code"><pre><span class="line">// ===== 1. 构造：自底向上贪心合并 =====</span><br><span class="line">function buildHuffman(freqs) &#123;            // freqs: [[symbol, weight], ...]</span><br><span class="line">  let nodes = freqs.map(([sym, w]) =&gt; (&#123; w, sym, l: null, r: null &#125;));</span><br><span class="line">  while (nodes.length &gt; 1) &#123;</span><br><span class="line">    nodes.sort((a, b) =&gt; a.w - b.w);      // 取权重最小的两个；换成二叉堆可把整体降到 O(n log n)</span><br><span class="line">    const a = nodes.shift(), b = nodes.shift();</span><br><span class="line">    nodes.push(&#123; w: a.w + b.w, sym: null, l: a, r: b &#125;); // 父权重 = 子权重之和，与符号无关；左右次序任意</span><br><span class="line">  &#125;</span><br><span class="line">  return nodes[0];                        // 根，权重 = 总权重</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// ===== 2. 分配码字：只写入叶节点 → 前缀性质由结构自动保证 =====</span><br><span class="line">function assignCodes(root) &#123;</span><br><span class="line">  const map = new Map();</span><br><span class="line">  (function dfs(node, code) &#123;</span><br><span class="line">    if (node.sym !== null) &#123; map.set(node.sym, code); return; &#125; // 只有叶子承载码字，内部节点不放码字</span><br><span class="line">    dfs(node.l, code + &#x27;0&#x27;);</span><br><span class="line">    dfs(node.r, code + &#x27;1&#x27;);</span><br><span class="line">  &#125;)(root, &#x27;&#x27;);</span><br><span class="line">  return map;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// ===== 3. 前缀性质 + Kraft 等式的运行时验证 =====</span><br><span class="line">function checkPrefix(map) &#123;               // 朴素 O(n²·L)；等价于「每个码字终止于 trie 的叶」</span><br><span class="line">  const codes = [...map.values()];</span><br><span class="line">  for (let i = 0; i &lt; codes.length; i++)</span><br><span class="line">    for (let j = 0; j &lt; codes.length; j++)</span><br><span class="line">      if (i !== j &amp;&amp; codes[j].startsWith(codes[i])) return false; // 存在前缀关系则解码歧义</span><br><span class="line">  return true;</span><br><span class="line">&#125;</span><br><span class="line">function kraft(map) &#123;                     // Σ2^(−lᵢ)：满二叉树恒等于 1</span><br><span class="line">  let s = 0;</span><br><span class="line">  for (const c of map.values()) s += Math.pow(2, -c.length);</span><br><span class="line">  return s;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// ===== 4. 解码：位流上的 DFA 状态转移，无回溯、无分隔符 =====</span><br><span class="line">function decode(bits, root) &#123;</span><br><span class="line">  let out = [], cur = root;</span><br><span class="line">  for (const b of bits) &#123;</span><br><span class="line">    cur = (b === &#x27;0&#x27;) ? cur.l : cur.r;    // 单比特驱动一次状态转移</span><br><span class="line">    if (cur.sym !== null) &#123; out.push(cur.sym); cur = root; &#125; // 命中叶 → 输出并复位</span><br><span class="line">  &#125;</span><br><span class="line">  return [out, cur === root];             // 第二项：必须恰好停在根才是合法位流</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// ===== 5. 最优性暴力验证：枚举全部满二叉树形状，用重排不等式配对 =====</span><br><span class="line">function shapes(n) &#123;                      // 返回所有「叶子深度多重集」，共 Catalan(n−1) 个</span><br><span class="line">  if (n === 1) return [[0]];</span><br><span class="line">  const res = [];</span><br><span class="line">  for (let k = 1; k &lt; n; k++)</span><br><span class="line">    for (const a of shapes(k))</span><br><span class="line">      for (const b of shapes(n - k))</span><br><span class="line">        res.push([...a.map(d =&gt; d + 1), ...b.map(d =&gt; d + 1)]);</span><br><span class="line">  return res;</span><br><span class="line">&#125;</span><br><span class="line">function bruteOptimal(weights) &#123;          // 固定深度集时，最小代价 = 权重降序 × 深度升序（反序配对）</span><br><span class="line">  const w = [...weights].sort((x, y) =&gt; y - x);</span><br><span class="line">  let best = Infinity;</span><br><span class="line">  for (const depths of shapes(w.length)) &#123;</span><br><span class="line">    const d = depths.slice().sort((x, y) =&gt; x - y);</span><br><span class="line">    let cost = 0;</span><br><span class="line">    for (let i = 0; i &lt; w.length; i++) cost += w[i] * d[i];</span><br><span class="line">    if (cost &lt; best) best = cost;</span><br><span class="line">  &#125;</span><br><span class="line">  return best;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// ===== 6. 运行验证 =====</span><br><span class="line">const freqs = [[&#x27;a&#x27;,45],[&#x27;b&#x27;,13],[&#x27;c&#x27;,12],[&#x27;d&#x27;,16],[&#x27;e&#x27;,9],[&#x27;f&#x27;,5]];</span><br><span class="line">const root = buildHuffman(freqs);</span><br><span class="line">const map  = assignCodes(root);</span><br><span class="line">let cost = 0; for (const [sym, w] of freqs) cost += w * map.get(sym).length;</span><br><span class="line">console.log(cost, bruteOptimal(freqs.map(f =&gt; f[1])), checkPrefix(map), kraft(map));</span><br><span class="line">// =&gt; 224 224 true 1   ：贪心代价 == 暴力枚举的最优代价；前缀性质成立；Kraft 取等号</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><p><strong>误区 1：把 Huffman 当作「最优压缩算法」，而不是「给定 i.i.d. 静态模型下的最优整数位前缀码」。</strong><br>它的最优性有四个限定词，任意一个不成立结论就崩：符号必须<strong>独立同分布</strong>（无法利用上下文相关性，那属于 LZ77&#x2F;LZMA&#x2F;PPM 的建模层）；码长必须是<strong>整数比特</strong>（故最坏冗余逼近 1 bit&#x2F;符号，而算术编码&#x2F;区间编码&#x2F;rANS 通过把整条消息映射到一个分数区间或状态，消掉了整数位约束）；码长<strong>不受限</strong>（DEFLATE 限制最长 15 bit，此时朴素 Huffman 不再最优，需要 package-merge 求解长度受限最优码）；频率<strong>必须已知且静态</strong>（自适应场景需 FGK&#x2F;Vitter 动态 Huffman）。工程推论：gzip 的压缩比主要来自 LZ77 的重复消除，Huffman 只是末端熵编码；小响应体压缩后反而变大，是因为码表与元数据的头部开销超过了收益——这正是 HPACK 选择内建静态 Huffman 表而非逐流训练的原因。</p>
+<p><strong>误区 2：把「每次取两个最小」当成正确性理由，而不是结论。</strong><br>正确的因果链是：满二叉树中「最深叶可被最轻符号占据」（交换论证）→ 贪心选择不排除最优解 → 归纳成立。缺了这条结构事实，贪心立刻失效（0&#x2F;1 背包按单位价值贪心、硬币找零贪心）。更隐蔽的推论错误是假定<strong>树的唯一性</strong>：权重相等时最优树不唯一，因此跨实现若各自独立构造，码表必然不一致——码本必须随数据一起传输，或强制 canonical Huffman 化，把「码长计数数组」作为唯一约定。第二个推论错误是把前缀性质当作编码器的检查项，而它在实现中应当由「码字只写入叶节点」这一<strong>结构性约束</strong>保证，运行期校验只用于验证第三方码本。</p>
+<p><strong>进阶思考题（检验是否真正理解最优性的边界）：</strong><br>取 3 个符号，期望码长集合 {1,2,3}。Kraft 和 &#x3D; 1&#x2F;2+1&#x2F;4+1&#x2F;8 &#x3D; 7&#x2F;8 ≤ 1，故前缀码存在（例如 0,10,110）。但它是否可能是<strong>某个权重向量下的 Huffman 输出</strong>？请给出判定条件并证明。<br>（提示方向：Huffman 树中深度最大的两个叶子必为兄弟 ⟹ 最长码长至少出现两次，因此 {1,2,3} 对任何权重都不可能由 Huffman 产生，即「Huffman 可达的码长集合」是「Kraft 可行的码长集合」的真子集。进一步思考：给定任意满足 Kraft 不等式的码长集，如何在 O(n log n) 内判定其是否为某权重下的 Huffman 码长集；以及当它不可达时，为何长度受限最优码必须改用 package-merge 这类完全不同的算法范式。）</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/16/foundation/2026-12-16-foundation-huffman-prefix-greedy-proof/">https://litongjin.github.io/2026/12/16/foundation/2026-12-16-foundation-huffman-prefix-greedy-proof/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/16/foundation/2026-12-16-foundation-http2-exclusive-dependency-scheduling/" title="每日基础技术总结 · 2026-12-16 · HTTP/2优先级树（Dependency Tree）中排他性依赖（Exclusive Dep）的资源调度逻辑"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">每日基础技术总结 · 2026-12-16 · HTTP/2优先级树（Dependency Tree）中排他性依赖（Exclusive Dep）的资源调度逻辑</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/16/foundation/2026-12-16-foundation-innodb-clustered-secondary-index/" title="每日基础技术总结 · 2026-12-16 · MySQL InnoDB 聚簇索引与二级索引的数据结构差异及主键选择建议"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-16 · MySQL InnoDB 聚簇索引与二级索引的数据结构差异及主键选择建议</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/07/16/foundation/2024-07-16-foundation-consistent-hashing-virtual-nodes-data-migration/" title="每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-07-16</div><div class="title">每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移</div></div></a></div><div><a href="/2025/05/11/foundation/2025-05-11-foundation-sliding-window-maximum-monotonic-queue/" title="每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-11</div><div class="title">每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-bellman-ford/" title="每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation/" title="每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度</div></div></a></div><div><a href="/2026/06/23/foundation/2026-06-23-foundation-floyd-warshall/" title="每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-23</div><div class="title">每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-dijkstra/" title="每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">963</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">122</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-16-%C2%B7-Huffman-%E7%BC%96%E7%A0%81%E7%9A%84%E5%89%8D%E7%BC%80%E6%80%A7%E8%B4%A8%E9%AA%8C%E8%AF%81%E4%B8%8E%E8%B4%AA%E5%BF%83%E7%AD%96%E7%95%A5%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7%E8%AF%81%E6%98%8E"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.1.3.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.1.4.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/foundation/2026-12-16-foundation-http2-exclusive-dependency-scheduling/" title="每日基础技术总结 · 2026-12-16 · HTTP/2优先级树（Dependency Tree）中排他性依赖（Exclusive Dep）的资源调度逻辑">每日基础技术总结 · 2026-12-16 · HTTP/2优先级树（Dependency Tree）中排他性依赖（Exclusive Dep）的资源调度逻辑</a><time datetime="2026-12-15T23:02:32.000Z" title="发表于 2026-12-16 07:02:32">2026-12-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/foundation/2026-12-16-foundation-huffman-prefix-greedy-proof/" title="每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明">每日基础技术总结 · 2026-12-16 · Huffman 编码的前缀性质验证与贪心策略的正确性证明</a><time datetime="2026-12-15T23:02:32.000Z" title="发表于 2026-12-16 07:02:32">2026-12-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/foundation/2026-12-16-foundation-innodb-clustered-secondary-index/" title="每日基础技术总结 · 2026-12-16 · MySQL InnoDB 聚簇索引与二级索引的数据结构差异及主键选择建议">每日基础技术总结 · 2026-12-16 · MySQL InnoDB 聚簇索引与二级索引的数据结构差异及主键选择建议</a><time datetime="2026-12-15T23:02:32.000Z" title="发表于 2026-12-16 07:02:32">2026-12-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/daily/2026-12-16-workbench-daily/" title="工作台日报 · 2026-12-16">工作台日报 · 2026-12-16</a><time datetime="2026-12-15T23:02:32.000Z" title="发表于 2026-12-16 07:02:32">2026-12-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/foundation/2026-12-15-foundation-floyd-warshall-parallel-bottleneck/" title="每日基础技术总结 · 2026-12-15 · Floyd-Warshall 动态规划状态转移方程的并行化潜在瓶颈">每日基础技术总结 · 2026-12-15 · Floyd-Warshall 动态规划状态转移方程的并行化潜在瓶颈</a><time datetime="2026-12-14T23:02:28.000Z" title="发表于 2026-12-15 07:02:28">2026-12-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/daily/2026-12-15-workbench-daily/" title="工作台日报 · 2026-12-15">工作台日报 · 2026-12-15</a><time datetime="2026-12-14T23:02:28.000Z" title="发表于 2026-12-15 07:02:28">2026-12-15</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
