@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验📚 今日主题 RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验（AI 开发基础）  1. 核心概念速览定义：  文本分块（Chunking）：把文档 D 切分为有序片段序列 C &#x3D; [c_1 … c_N]，使 ∪c_i">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-rag-chunk-size-overlap/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验📚 今日主题 RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验（AI 开发基础）  1. 核心概念速览定义：  文本分块（Chunking）：把文档 D 切分为有序片段序列 C &#x3D; [c_1 … c_N]，使 ∪c_i">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-19T23:01:07.000Z">
+<meta property="article:modified_time" content="2026-12-19T23:05:20.790Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="AI 开发基础">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-rag-chunk-size-overlap/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-20 07:05:20'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">979</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">123</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T23:05:20.790Z" title="更新于 2026-12-20 07:05:20">2026-12-20</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-20-·-RAG-检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验"><a href="#每日基础技术总结-·-2026-12-20-·-RAG-检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验" class="headerlink" title="每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验"></a>每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验</strong>（AI 开发基础）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><p>定义：</p>
+<ul>
+<li>文本分块（Chunking）：把文档 D 切分为有序片段序列 C &#x3D; [c_1 … c_N]，使 ∪c_i ⊇ D（存在 overlap 时片段间有重复覆盖），且每个 c_i 满足向量化模型的输入长度约束。</li>
+<li>chunk_size：单个片段的长度。语义上应以 token 计（与 embedding 模型的 max_seq_len 对齐），但实现中常被误用为字符数。</li>
+<li>chunk_overlap：相邻片段的重叠长度，stride &#x3D; chunk_size − chunk_overlap。overlap &#x3D; 0 退化为互斥切分；overlap ≥ chunk_size 非法（步长非正）。</li>
+</ul>
+<p>解决什么问题：</p>
+<ol>
+<li>消除长度约束：原始文档长度远超 embedding 模型窗口（通常 512 token）与 LLM 上下文预算，必须降维为可索引单元。</li>
+<li>建立检索分辨率（granularity）：检索系统的定位精度上限由 chunk 粒度决定——比 chunk 更细的语义单元无法被单独命中，这是不可通过学习补偿的硬约束。</li>
+<li>构造池化范围：embedding 本质是对输入 token 序列做池化（mean&#x2F;CLS）再归一化，chunk 即池化窗口；窗口边界直接决定向量的区分度（discriminative power）。</li>
+</ol>
+<p>机制：滑窗切分（size&#x2F;stride，O(L&#x2F;step)）或结构切分（标题层级 &#x2F; 段落 &#x2F; 句子边界 &#x2F; 代码 AST）→ 逐 chunk tokenize + 池化为 d 维向量 → 写入 ANN 索引（HNSW&#x2F;IVF-PQ）→ 查询向量近邻检索取 top-k →（可选 cross-encoder rerank）→ 原文片段按序拼装进 prompt。</p>
+<p>体系位置：RAG &#x3D; 检索（IR）+ 上下文学习（ICL）。chunk 位于数据摄取与向量索引的交界，是链路上唯一同时约束三件事的纯工程超参：(a) 索引规模与内存（空间）；(b) 检索排序的 margin（精度）；(c) 注入上下文的完整性与噪声量（生成质量）。它无法由训练习得、不能由更大的模型弥补，只能靠受控实验标定——这是专业工程师必须掌握的基本功。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><p>一、chunk 的三重耦合（为何必须实验标定）<br>ingest → parse → chunk → tokenize&#x2F;embed → ANN index → query embed → top-k → rerank → prompt → LLM。<br>chunk 同时是：(a) embedding 的输入单元（决定池化范围）；(b) 索引的最小存储&#x2F;检索单元（决定 N 与内存占用）；(c) prompt 注入的最小上下文单元（决定 token 预算与噪声量）。三者对 size 的最优取值方向相反，故存在内点最优而非边界最优。</p>
+<p>二、向量化的数学本质：大 chunk 为何掉精度<br>e_c &#x3D; normalize( (1&#x2F;n) Σ_{t∈c} e_t )（mean pooling）。把 e_c 分解为『语料全局均值方向 μ + 残差 r_c』：n 增大时，低频 token 的贡献被 1&#x2F;n 稀释，r_c 的范数按 1&#x2F;√n 收缩，e_c 向 μ 聚集。后果：任意两 chunk 的 cos(e_a, e_b) 期望随 n 上升、方差随 n 下降 → top-k 的分数间隔（margin）收窄 → 排序对微小扰动敏感，区分度退化。这不是『噪声多』的感性描述，而是均值池化的统计后果。反之 n 过小则单 chunk 主题不完整，与 query 的子主题无法对齐。</p>
+<p>三、边界效应与 overlap 的真实作用<br>固定窗口必然在句子&#x2F;段落&#x2F;代码块边界处截断：若答案跨度 |e−s| &gt; chunk_size，任何单 chunk 都无法完整覆盖，召回上限被切分策略直接锁死为 0；若边界切断语义，chunk 向量被两个主题的池化污染。<br>overlap 的唯一作用是把边界附近的 token 复制到相邻 chunk，使任一 token 至少出现在 ⌈size&#x2F;step⌉ 个 chunk 中，用存储冗余换边界召回。<br>定量：N &#x3D; 1 + ceil((L − size) &#x2F; step)，step &#x3D; size − overlap（L &gt; size）；索引体积 ≈ N × d × 4B（float32）+ 原文副本；嵌入成本 ∝ N × size（重叠 token 被重复计费）；overlap ≥ size&#x2F;2 时 N 至少翻倍而新增信息为零。</p>
+<p>四、指标必须双轨，控制变量必须显式</p>
+<ul>
+<li>检索侧：recall@k &#x2F; MRR &#x2F; nDCG —— 度量 gold span 是否落入 top-k。</li>
+<li>生成侧：answer accuracy &#x2F; faithfulness —— 度量上下文完整性（缺则无法回答）与噪声稀释（多则注意力被摊薄）。</li>
+<li>成本侧：注入上下文 token 数、索引体积、嵌入调用量。<br>实验设计：对 (size, overlap) 做网格，冻结 tokenizer 版本、embedding 模型版本、k、reranker 开关、距离度量；否则结论不可复现、不可迁移。</li>
+</ul>
+<p>五、与前端知识体系的同构对照</p>
+<ul>
+<li>webpack chunk &#x2F; code splitting：构建期的加载单元。粒度过小 → 请求数与元数据&#x2F;往返开销占比飙升；粒度过大 → 单次加载夹带大量无用代码。RAG chunk 完全同构，只是『加载』换成了『向量化 + 注入上下文』，代价函数从带宽换成 embedding 费用与注意力预算。</li>
+<li>虚拟列表 overscan &#x2F; 分页游标重叠：window 与 stride 的关系即 overlap &#x3D; 1 − stride&#x2F;window，本质都是滑窗冗余换边界连续性。</li>
+<li>InnoDB page size（16KB）&#x2F; 文件系统 block：索引的最小 IO 单元，粒度决定读放大比与元数据开销，权衡结构与 chunk 一致。</li>
+<li>信号处理 STFT：窗长决定频率分辨率，窗移决定时间分辨率；chunk_size 对应『语义分辨率』，overlap 对应边界连续性，二者不可同时最优——这是不确定性原理式的取舍，不是调参技巧问题。</li>
+</ul>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br></pre></td><td class="code"><pre><span class="line">import math</span><br><span class="line">import hashlib</span><br><span class="line"></span><br><span class="line"># ---------- 1. 滑窗分块：size / overlap 以字符计（真实系统必须改用 tokenizer 计数）----------</span><br><span class="line">def chunk(text, size, overlap):</span><br><span class="line">    if overlap &gt;= size:</span><br><span class="line">        raise ValueError(&#x27;overlap must be &lt; size, else stride &lt;= 0&#x27;)</span><br><span class="line">    step = size - overlap              # stride = 窗口 - 重叠；overlap=0 时退化为互斥切分</span><br><span class="line">    out, i = [], 0</span><br><span class="line">    while i &lt; len(text):</span><br><span class="line">        out.append((i, text[i:i + size]))   # 保留 char offset，用于判定是否覆盖答案区间</span><br><span class="line">        if i + size &gt;= len(text):</span><br><span class="line">            break                            # 尾窗不足 size 也必须产出，否则文档尾部永远不可检索</span><br><span class="line">        i += step</span><br><span class="line">    return out</span><br><span class="line"></span><br><span class="line">def expected_count(L, size, overlap):</span><br><span class="line">    step = size - overlap</span><br><span class="line">    return 1 if L &lt;= size else 1 + math.ceil((L - size) / step)</span><br><span class="line"></span><br><span class="line"># ---------- 2. 极简向量化：bigram 特征哈希 + L2 归一化（等价于 mean pooling 的一种实现）----------</span><br><span class="line">DIM = 256</span><br><span class="line">def embed(s, dim=DIM):</span><br><span class="line">    v = [0.0] * dim</span><br><span class="line">    for i in range(len(s) - 1):</span><br><span class="line">        h = int(hashlib.md5(s[i:i + 2].encode()).hexdigest()[:8], 16)</span><br><span class="line">        v[h % dim] += 1.0                    # 每个 bigram 贡献 1 票，等价于对该 chunk 内 token 做均值池化的方向</span><br><span class="line">    n = math.sqrt(sum(x * x for x in v))</span><br><span class="line">    return [x / n for x in v] if n else v    # L2 归一化后，余弦相似度 == 内积</span><br><span class="line"></span><br><span class="line">def cos(a, b):</span><br><span class="line">    return sum(x * y for x, y in zip(a, b))</span><br><span class="line"></span><br><span class="line"># ---------- 3. 检索评估：命中判定 + 上下文成本 ----------</span><br><span class="line">def recall_at_k(chunks, qvec, gold, k):</span><br><span class="line">    # chunks: [(offset, text, vec)]；gold: (start, end) 为答案在原文中的字符区间</span><br><span class="line">    scored = sorted(chunks, key=lambda c: -cos(qvec, c[2]))[:k]</span><br><span class="line">    hit = any(c[0] &lt;= gold[0] and c[0] + len(c[1]) &gt;= gold[1] for c in scored)  # 覆盖才叫命中</span><br><span class="line">    cost = sum(len(c[1]) for c in scored)   # 注入 prompt 的字符量，衡量生成侧成本</span><br><span class="line">    return (1.0 if hit else 0.0), cost</span><br><span class="line"></span><br><span class="line"># ---------- 4. 网格实验：size × overlap，双指标同时记录 ----------</span><br><span class="line">def sweep(doc, qa, sizes, overlaps, k=3):</span><br><span class="line">    rows = []</span><br><span class="line">    for size in sizes:</span><br><span class="line">        for ov in overlaps:</span><br><span class="line">            chunks = [(off, t, embed(t)) for off, t in chunk(doc, size, ov)]</span><br><span class="line">            res = [recall_at_k(chunks, embed(q), g, k) for q, g in qa]</span><br><span class="line">            rows.append((size, ov, len(chunks),</span><br><span class="line">                         round(sum(r[0] for r in res) / len(res), 3),</span><br><span class="line">                         round(sum(r[1] for r in res) / len(res), 1)))</span><br><span class="line">    return rows</span><br><span class="line"></span><br><span class="line">if __name__ == &#x27;__main__&#x27;:</span><br><span class="line">    # 自检：实测块数必须等于闭式公式，否则边界处理（尾窗/步长）有 bug</span><br><span class="line">    L, size, ov = 1000, 200, 50</span><br><span class="line">    assert len(chunk(&#x27;x&#x27; * L, size, ov)) == expected_count(L, size, ov) == 7</span><br><span class="line"></span><br><span class="line">    doc = &#x27;缓存穿透是指查询不存在的数据导致请求直达存储层。布隆过滤器可以拦截不存在的键。&#x27; \</span><br><span class="line">          &#x27;缓存雪崩是指大量键同时过期导致存储层压力骤增。随机化过期时间可以缓解雪崩。&#x27;</span><br><span class="line">    g = lambda s: (doc.find(s), doc.find(s) + len(s))       # 用子串定位 gold span</span><br><span class="line">    qa = [(&#x27;布隆过滤器拦截不存在的键&#x27;, g(&#x27;布隆过滤器可以拦截不存在的键&#x27;)),</span><br><span class="line">          (&#x27;如何缓解雪崩&#x27;, g(&#x27;随机化过期时间可以缓解雪崩&#x27;))]</span><br><span class="line"></span><br><span class="line">    for row in sweep(doc, qa, sizes=[12, 24, 48], overlaps=[0, 8, 16], k=2):</span><br><span class="line">        print(&#x27;size=%d overlap=%d N=%d recall@2=%.3f ctx_chars=%.1f&#x27; % row)</span><br><span class="line">    # 观察点：N 随 step 缩小而膨胀；overlap 增大时 ctx_chars 上升，而 recall 往往在中间档达到峰值</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><p>误区一：以字符数设定 chunk_size，且不校验 embedding 模型的 max_seq_len。<br>char→token 比随语料漂移（中文约 0.6–1 token&#x2F;char，英文约 1 token&#x2F;4 char，代码&#x2F;JSON&#x2F;表格更高），用固定字符窗会让不同语料上实际 token 分布不同，实验结论无法迁移。更致命的是：主流 embedding 模型对超出 max_seq_len 的输入做静默截断（不抛异常、不打日志），被截掉的尾部参与了存储与检索元数据，却从未进入向量表示——表现为『文档后段永远检索不到』，且离线指标曲线看不出根因。工程上必须显式 assert token_len &lt;&#x3D; max_seq_len，超长走结构切分或分层摘要，禁止依赖模型内部截断。</p>
+<p>误区二：把 overlap 当召回率的单调提升旋钮。<br>overlap 的收益严格局限于边界：它让每个 token 至少出现在 ⌈size&#x2F;step⌉ 个 chunk 内，只提高『答案跨切分点』这一类样本的召回；对『语义单元本身大于 size』完全无效（召回上限仍由 size 锁死，因为任何单 chunk 都无法覆盖）。代价是双份的：N ∝ 1&#x2F;step 线性膨胀（嵌入费用、索引内存、构建时长），且 top-k 会被同源片段占满——相邻 chunk 余弦≈1，去重后有效 k 显著小于名义 k，反而挤掉其他候选文档，使 answer accuracy 下降。正确方向是把切分策略从固定字符窗升级到结构&#x2F;语义边界（标题层级、段落、句子、代码 AST），overlap 仅作 10–20% 的小剂量边界兜底。</p>
+<p>思考题：<br>设 chunk 向量为 token 向量均值池化后 L2 归一化，e_c &#x3D; normalize((1&#x2F;n) Σ_{t∈c} e_t)。请证明或说明：(a) 当 n 增大时，任意两 chunk 的余弦相似度期望单调上升；(b) 其方差按 O(1&#x2F;n) 收缩（提示：把 e_c 写成 μ + r_c，分析 ‖r_c‖ 随 n 的衰减阶）；(c) 由此解释为何在固定 top-k 下，增大 chunk_size 会使 answer accuracy 先升（上下文完整性↑）后降（排序 margin 收窄 + 同源重复挤占 k），从而说明 chunk_size 存在内点最优；(d) 进一步说明该推导如何要求你把『检索指标』与『生成指标』分两条曲线做网格搜索，而不是用单一 recall@k 决定超参。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-rag-chunk-size-overlap/">https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-rag-chunk-size-overlap/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/AI-%E5%BC%80%E5%8F%91%E5%9F%BA%E7%A1%80/">AI 开发基础</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/20/foundation/2026-12-20-foundation-k8s-cni-pod-ip-lifecycle/" title="每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/19/foundation/2026-12-19-foundation-nginx-worker-epoll-accept-dispatch/" title="每日基础技术总结 · 2026-12-19 · Nginx Worker 进程的多路复用架构与事件驱动的 accept() 延迟分发"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-19 · Nginx Worker 进程的多路复用架构与事件驱动的 accept() 延迟分发</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/02/28/foundation/2024-02-28-foundation-knowledge-distillation-temperature-soft-labels-ent/" title="每日基础技术总结 · 2024-02-28 · 知识蒸馏中温度参数与软标签的熵"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-02-28</div><div class="title">每日基础技术总结 · 2024-02-28 · 知识蒸馏中温度参数与软标签的熵</div></div></a></div><div><a href="/2024/12/11/foundation/2024-12-11-foundation-ptq-qat/" title="每日基础技术总结 · 2024-12-11 · 训练后量化 PTQ 与量化感知训练 QAT"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-12-11</div><div class="title">每日基础技术总结 · 2024-12-11 · 训练后量化 PTQ 与量化感知训练 QAT</div></div></a></div><div><a href="/2025/06/06/foundation/2025-06-06-foundation-model-pruning-structured-unstructured/" title="每日基础技术总结 · 2025-06-06 · 模型剪枝：结构化剪枝与非结构化剪枝"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2025-06-06</div><div class="title">每日基础技术总结 · 2025-06-06 · 模型剪枝：结构化剪枝与非结构化剪枝</div></div></a></div><div><a href="/2026/05/22/foundation/2026-05-22-foundation-hnsw/" title="每日基础技术总结 · 2026-05-22 · HNSW 的层级图结构：构建与搜索"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-05-22</div><div class="title">每日基础技术总结 · 2026-05-22 · HNSW 的层级图结构：构建与搜索</div></div></a></div><div><a href="/2026/05/22/foundation/2026-05-22-foundation/" title="每日基础技术总结 · 2026-05-22 · 向量相似度度量选择：余弦、欧氏与内积的关系"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-05-22</div><div class="title">每日基础技术总结 · 2026-05-22 · 向量相似度度量选择：余弦、欧氏与内积的关系</div></div></a></div><div><a href="/2026/05/22/foundation/2026-05-22-foundation-ivf-pq/" title="每日基础技术总结 · 2026-05-22 · IVF 倒排索引与 PQ 乘积量化结合"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-05-22</div><div class="title">每日基础技术总结 · 2026-05-22 · IVF 倒排索引与 PQ 乘积量化结合</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">979</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">123</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-20-%C2%B7-RAG-%E6%A3%80%E7%B4%A2%E7%B3%BB%E7%BB%9F%E4%B8%AD%E6%96%87%E6%9C%AC%E5%88%86%E5%9D%97%EF%BC%88Chunking%EF%BC%89%E5%A4%A7%E5%B0%8F%E4%B8%8E%E9%87%8D%E5%8F%A0%EF%BC%88Overlap%EF%BC%89%E7%9A%84%E6%9D%83%E8%A1%A1%E5%AE%9E%E9%AA%8C"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.1.3.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.1.4.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/daily/2026-12-20-workbench-daily/" title="工作台日报 · 2026-12-20">工作台日报 · 2026-12-20</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/foundation/2026-12-20-foundation-bloom-filter-false-positive-rate/" title="每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解">每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/foundation/2026-12-20-foundation-k8s-cni-pod-ip-lifecycle/" title="每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响">每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/foundation/2026-12-20-foundation-rag-chunk-size-overlap/" title="每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验">每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/foundation/2026-12-19-foundation-nginx-worker-epoll-accept-dispatch/" title="每日基础技术总结 · 2026-12-19 · Nginx Worker 进程的多路复用架构与事件驱动的 accept() 延迟分发">每日基础技术总结 · 2026-12-19 · Nginx Worker 进程的多路复用架构与事件驱动的 accept() 延迟分发</a><time datetime="2026-12-18T23:00:43.000Z" title="发表于 2026-12-19 07:00:43">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/daily/2026-12-19-workbench-daily/" title="工作台日报 · 2026-12-19">工作台日报 · 2026-12-19</a><time datetime="2026-12-18T23:00:43.000Z" title="发表于 2026-12-19 07:00:43">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>

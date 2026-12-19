@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解📚 今日主题 Bloom Filter 误判率的数学推导与哈希函数数量最优解（算法与数据结构）  1. 核心概念速览定义：Bloom Filter 是这样一个结构：它有一个 m 位的位数组 B 和 k 个哈希函数 h_1..h_k。add(x) 对 i&#x3D;1..k 执行 B[h_">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-bloom-filter-false-positive-rate/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解📚 今日主题 Bloom Filter 误判率的数学推导与哈希函数数量最优解（算法与数据结构）  1. 核心概念速览定义：Bloom Filter 是这样一个结构：它有一个 m 位的位数组 B 和 k 个哈希函数 h_1..h_k。add(x) 对 i&#x3D;1..k 执行 B[h_">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-19T23:01:07.000Z">
+<meta property="article:modified_time" content="2026-12-19T23:05:20.788Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="算法与数据结构">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-bloom-filter-false-positive-rate/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-20 07:05:20'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">979</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">123</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T23:05:20.788Z" title="更新于 2026-12-20 07:05:20">2026-12-20</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-20-·-Bloom-Filter-误判率的数学推导与哈希函数数量最优解"><a href="#每日基础技术总结-·-2026-12-20-·-Bloom-Filter-误判率的数学推导与哈希函数数量最优解" class="headerlink" title="每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解"></a>每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>Bloom Filter 误判率的数学推导与哈希函数数量最优解</strong>（算法与数据结构）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><p><strong>定义</strong>：Bloom Filter 是这样一个结构：它有一个 m 位的位数组 B 和 k 个哈希函数 h_1..h_k。add(x) 对 i&#x3D;1..k 执行 B[h_i(x) mod m] &#x3D; 1；has(x) 检查这 k 个坐标，若全为 1 则返回「可能存在」，只要有一个为 0 就返回「一定不存在」。结构不变量：假阴性恒为 0；仅存在假阳性，且误判率 p 可被设计控制。结构不保存任何原始 key，因此不可枚举、不可删除。</p>
+<p><strong>解决什么问题</strong>：当集合规模 n 很大、单条 key 很长、业务只关心「是否存在」、且允许可控误判时，Bloom Filter 把每元素的空间开销从 O(|key|) 降到约 1.4427·log2(1&#x2F;p) bit。p &#x3D; 1% 时约 9.6 bit&#x2F;元素，n &#x3D; 10^6 仅需 1.14 MB，比存原始字符串低 2~3 个数量级。本质是用「位级碰撞的概率」替代「精确存储」，是一种以正确性上界换空间下界的单向权衡。</p>
+<p><strong>机制</strong>：先用 k 个哈希把 key 空间折叠到 m 维位向量；查询时，把「k 个坐标是否同时为 1」作为成员性的概率证据。误判率由位数组的置 1 比例（饱和度）与 k 的乘积结构共同决定，最优工作点是位数组恰好半满。</p>
+<p><strong>体系位置</strong>：概率数据结构（probabilistic data structures）家族成员；与 HyperLogLog（基数估计）、Count-Min Sketch（频次估计）、Cuckoo Filter &#x2F; Blocked Bloom Filter（可删除、cache 友好）、MinHash（集合相似度）同属一类。落地位置：LSM-Tree 存储引擎（RocksDB &#x2F; LevelDB &#x2F; Cassandra）用 BF 跳过不可能命中的 SSTable 磁盘 I&#x2F;O；缓存穿透防护（Redis 前置 BF）；爬虫 URL 与 CDN 去重；Chrome Safe Browsing 本地前缀集合；区块链 SPV 过滤（BIP37）；大模型训练数据去重。</p>
+<p><strong>为什么必须掌握</strong>：它是「空间下界 + 概率正确性」这一工程范式的标准样本。工程上需要会做三件事：由 (n, p) 反解 (m, k)；评估超载后的非线性退化；判断哈希质量与双哈希近似能否支撑理论误判率。这三点在任何涉及大规模集合判存的系统里都会被追问到。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><h2 id="1-误判率公式的逐步推导"><a href="#1-误判率公式的逐步推导" class="headerlink" title="1. 误判率公式的逐步推导"></a>1. 误判率公式的逐步推导</h2><p>设 m 位、k 个哈希、已插入 n 个元素，共执行 kn 次置位；假设哈希落点近似均匀且相互独立。</p>
+<ul>
+<li>步骤 1：某一次置位未命中某个特定位的概率 &#x3D; 1 - 1&#x2F;m。</li>
+<li>步骤 2：kn 次置位后该位仍为 0 的概率 &#x3D; (1 - 1&#x2F;m)^{kn}。由 ln(1 - 1&#x2F;m) &#x3D; -1&#x2F;m - 1&#x2F;(2m^2) - O(m^-3) 得 (1 - 1&#x2F;m)^{kn} &#x3D; e^{-kn&#x2F;m}·(1 - O(kn&#x2F;m^2))，因此 ≈ e^{-kn&#x2F;m}。当 m 远大于 kn 时，这个近似误差可以忽略；m 很小时必须使用精确式。</li>
+<li>步骤 3：一次针对非成员 x 的查询的误判概率 &#x3D; k 个坐标全为 1 &#x3D; (1 - (1 - 1&#x2F;m)^{kn})^k ≈ (1 - e^{-kn&#x2F;m})^k。这里额外用了「k 个坐标独立」的近似；严格成立要求 h_i 相互独立且落点独立，工程上由双哈希逼近（见误区 2）。</li>
+<li>记录位数组的空位率 x &#x3D; e^{-kn&#x2F;m}（近似），则 p &#x3D; (1 - x)^k，且 ln x &#x3D; -kn&#x2F;m，即 k &#x3D; -(m&#x2F;n)·ln x。</li>
+</ul>
+<h2 id="2-哈希函数数量-k-的最优解"><a href="#2-哈希函数数量-k-的最优解" class="headerlink" title="2. 哈希函数数量 k 的最优解"></a>2. 哈希函数数量 k 的最优解</h2><p>代入后把 ln p 化为 x 的单变量函数：ln p &#x3D; k·ln(1 - x) &#x3D; [-(m&#x2F;n)·ln x]·ln(1 - x)。在 m&#x2F;n 固定的前提下，最小化 ln p 等价于最小化 F(x) &#x3D; -ln x · ln(1 - x)，x ∈ (0, 1)。</p>
+<p>F’(x) &#x3D; -ln(1 - x)&#x2F;x + ln x&#x2F;(1 - x)；令 F’(x) &#x3D; 0，两边乘 x(1 - x)，得到驻点方程：</p>
+<p>(1 - x)·ln(1 - x) &#x3D; x·ln x</p>
+<p>令 G(x) &#x3D; (1 - x)ln(1 - x) - x ln x。G(1&#x2F;2) &#x3D; 0；在 (0, 1&#x2F;2) 上 G &gt; 0，在 (1&#x2F;2, 1) 上 G &lt; 0（两端极限均为 0，中间仅一个零点），故 x &#x3D; 1&#x2F;2 是唯一驻点且为极小点。</p>
+<p>于是：x &#x3D; e^{-kn&#x2F;m} &#x3D; 1&#x2F;2，即 k_opt &#x3D; (m&#x2F;n)·ln2 ≈ 0.6931·(m&#x2F;n)。</p>
+<p>其几何意义是：当位数组恰好有一半为 1 时，k 的两个反向效应（每增加一个 hash 就多出一次必须命中的检查，同时提高饱和度）的边际收益相互抵消。</p>
+<p>把这个 k 代回结果，得到最小误判率：</p>
+<p>p_min &#x3D; (1&#x2F;2)^k_opt &#x3D; 2^{-(m&#x2F;n)ln2} &#x3D; e^{-(m&#x2F;n)(ln2)^2} ≈ 0.6185^{m&#x2F;n}</p>
+<h2 id="3-设计反解（工程公式）"><a href="#3-设计反解（工程公式）" class="headerlink" title="3. 设计反解（工程公式）"></a>3. 设计反解（工程公式）</h2><p>给定目标 p 与预期容量 n：</p>
+<ul>
+<li>m &#x3D; ceil( -n·ln p &#x2F; (ln2)^2 ) &#x3D; ceil( 1.4427·n·log2(1&#x2F;p) )</li>
+<li>k &#x3D; max(1, round( (m&#x2F;n)·ln2 )) ≈ round( log2(1&#x2F;p) )</li>
+<li>取整后必须用精确式 p_real &#x3D; (1 - e^{-kn&#x2F;m})^k 复核；因为 k 取整会让 p_real 略高于目标，必要时把 m 向上增加 1%~2%。</li>
+</ul>
+<h2 id="4-运行时机制（伪代码）"><a href="#4-运行时机制（伪代码）" class="headerlink" title="4. 运行时机制（伪代码）"></a>4. 运行时机制（伪代码）</h2><p>add(x):  for i in 1..k: B[h_i(x) mod m] &#x3D; 1<br>has(x):  for i in 1..k: if B[h_i(x) mod m] &#x3D;&#x3D; 0 then return 一定不存在<br>         return 可能存在   &#x2F;&#x2F; 误判发生在此分支</p>
+<p>时间复杂度 O(k)（双哈希实现下只需 2 次完整哈希 + k 次整数运算）；空间复杂度 O(m) bit，与 key 长度无关。</p>
+<h2 id="5-与前端的已有认知对比"><a href="#5-与前端的已有认知对比" class="headerlink" title="5. 与前端的已有认知对比"></a>5. 与前端的已有认知对比</h2><ul>
+<li><strong>vs JS Set &#x2F; Map</strong>：Set 靠「桶 + 精确比较（SameValueZero）」消解冲突，因此精确、可枚举、可删除，内存 ∝ Σ|key| + 桶与 entry 开销（V8 中每个 entry 数十字节量级）。Bloom Filter 靠「多坐标与运算」把冲突吸收成误判：m&#x2F;8 字节即可覆盖 n 个元素，且位数组小到可常驻 L2&#x2F;L3（1e6 元素 &#x2F; p&#x3D;1% 约 1.14 MB），但代价是不可枚举、不可删除、结论是概率性的。二者共享同一个前提：哈希把 key 折叠到有限地址空间；分歧在于冲突是「被解决」还是「被容忍」。</li>
+<li>**vs Array<boolean>**：前端若用布尔数组当位图，在 V8 中会退化成 8 字节&#x2F;元素甚至 PACKED_ELEMENTS 指针数组；Uint8Array + 位掩码（p &gt;&gt; 3 与 p &amp; 7）带来 8~64 倍的空间差。Bloom Filter 的空间优势正是建立在这种位级紧凑存储上，脱离了位压缩就失去意义。</li>
+<li><strong>不要强行类比类型系统</strong>：BF 的概率性来自信息论层面的下界（不存原始 key 就无法精确判定），与 TS 的类型擦除、结构化类型是无关的两件事。</li>
+</ul>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br></pre></td><td class="code"><pre><span class="line">// ===== 1. 双哈希：用 2 次哈希计算模拟 k 个独立哈希（Kirsch-Mitzenmacher） =====</span><br><span class="line">function fnv1a(str, seed) &#123;</span><br><span class="line">  let h = (0x811c9dc5 ^ seed) &gt;&gt;&gt; 0;</span><br><span class="line">  for (let i = 0; i &lt; str.length; i++) &#123;</span><br><span class="line">    h ^= str.charCodeAt(i);</span><br><span class="line">    h = Math.imul(h, 0x01000193) &gt;&gt;&gt; 0;   // 32 位整数乘法并按 2^32 取模，防止 double 精度污染低位</span><br><span class="line">  &#125;</span><br><span class="line">  return h &gt;&gt;&gt; 0;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">class BloomFilter &#123;</span><br><span class="line">  constructor(m, k) &#123;</span><br><span class="line">    this.m = m;</span><br><span class="line">    this.k = k;</span><br><span class="line">    this.bits = new Uint8Array((m + 7) &gt;&gt; 3);   // 位压缩：m 个 bit 占 ceil(m/8) 字节，无装箱开销</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  positions(key) &#123;</span><br><span class="line">    const h1 = fnv1a(key, 0x9747b28c);</span><br><span class="line">    const h2 = fnv1a(key, 0x5bd1e995) | 1;      // 强制奇数，减小 h2 与 m 的公共因子导致的短环路</span><br><span class="line">    const out = new Array(this.k);</span><br><span class="line">    for (let i = 0; i &lt; this.k; i++) &#123;</span><br><span class="line">      out[i] = ((h1 + Math.imul(i, h2)) &gt;&gt;&gt; 0) % this.m;   // h_i(x) = h1 + i*h2 (mod m)</span><br><span class="line">    &#125;</span><br><span class="line">    return out;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  add(key) &#123;</span><br><span class="line">    const pos = this.positions(key);</span><br><span class="line">    for (let i = 0; i &lt; pos.length; i++) &#123;</span><br><span class="line">      this.bits[pos[i] &gt;&gt; 3] |= 1 &lt;&lt; (pos[i] &amp; 7);   // 位寻址：字节下标 p&gt;&gt;3，位偏移 p&amp;7</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  has(key) &#123;</span><br><span class="line">    const pos = this.positions(key);</span><br><span class="line">    for (let i = 0; i &lt; pos.length; i++) &#123;</span><br><span class="line">      if ((this.bits[pos[i] &gt;&gt; 3] &amp; (1 &lt;&lt; (pos[i] &amp; 7))) === 0) return false;  // 任一 0 位 → 确定不存在；假阴性不可能</span><br><span class="line">    &#125;</span><br><span class="line">    return true;   // k 位全 1 → 可能存在，误判率 p 在此产生</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// ===== 2. 实测误判率 vs 理论值，验证 k_opt = (m/n)·ln2 与 p = (1 - e^&#123;-kn/m&#125;)^k =====</span><br><span class="line">const n = 1000, m = 10000;   // m/n = 10 → k_opt = 10*0.6931 ≈ 6.93，p_min ≈ 0.6185^10 ≈ 0.0082</span><br><span class="line">for (let k = 1; k &lt;= 12; k++) &#123;</span><br><span class="line">  const bf = new BloomFilter(m, k);</span><br><span class="line">  for (let i = 0; i &lt; n; i++) bf.add(&#x27;member_&#x27; + i);</span><br><span class="line">  let fp = 0;</span><br><span class="line">  const T = 50000;</span><br><span class="line">  for (let i = 0; i &lt; T; i++) if (bf.has(&#x27;alien_&#x27; + i)) fp++;   // alien 与 member 无交集，返回 true 即为误判</span><br><span class="line">  const theory = Math.pow(1 - Math.exp(-k * n / m), k);</span><br><span class="line">  console.log(k, (fp / T).toFixed(5), theory.toFixed(5));</span><br><span class="line">&#125;</span><br><span class="line">// 预期：p 随 k 下降至 k=7 触底（实测 ≈0.008，理论 0.00819），k&gt;7 后回升——饱和度增长压倒需命中位数的增加</span><br><span class="line"></span><br><span class="line">// ===== 3. 由 (n, p) 反解设计参数，并回代复核取整误差 =====</span><br><span class="line">function design(n, targetP) &#123;</span><br><span class="line">  const m = Math.ceil(-n * Math.log(targetP) / (Math.LN2 * Math.LN2));   // m = -n·ln p / (ln2)^2 = 1.4427·n·log2(1/p)</span><br><span class="line">  const k = Math.max(1, Math.round((m / n) * Math.LN2));                // k = (m/n)·ln2</span><br><span class="line">  const pReal = Math.pow(1 - Math.exp(-k * n / m), k);                  // 取整后必须回代真实误判率</span><br><span class="line">  return &#123; m, k, bitsPerElement: m / n, pReal &#125;;</span><br><span class="line">&#125;</span><br><span class="line">console.log(design(1e6, 0.01));</span><br><span class="line">// → m ≈ 9,585,059 bit（约 1.14 MB），k = 7，pReal ≈ 0.01004（略超目标，因 k 向下取整），必要时把 m 上浮 1%</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><p><strong>误区 1：认为 k 越多越准，或把最优 k 当作常数。</strong><br>k_opt &#x3D; (m&#x2F;n)·ln2 是 m&#x2F;n 的函数，随容量与空间预算漂移（p&#x3D;1% → k≈7；p&#x3D;0.1% → k≈10）。更致命的是对超载的敏感性：以 m&#x2F;n&#x3D;10、k&#x3D;7 设计（p≈0.008）后，若实际插入 2n 个元素，p &#x3D; (1-e^{-1.4})^7 ≈ 0.754^7 ≈ 0.138，劣化 17 倍。误判率对 n 呈指数级而非线性响应，因此工程上必须硬性限制容量（或使用 Scalable Bloom Filter 分层扩容），并且要把「设计容量」写进部署约束而非文档备注。</p>
+<p><strong>误区 2：把误判归因于「两个 key 哈希到了同一个桶」，或坚持必须实现 k 个真正独立的哈希函数。</strong><br>误判本质是位数组饱和后的位级巧合：即使查询 key 与任何已插入 key 都不相同（甚至两两哈希值互不相同），只要它命中的 k 个坐标恰好都被其他元素置 1，就误判。这与哈希表的「键冲突」是不同层次的失效。另一方面，k 个哈希无需 k 个独立函数：Kirsch–Mitzenmacher 证明 h_i &#x3D; h1 + i·h2 (mod m) 在 m 为素数或足够大时，误判率与理想独立哈希几乎一致，把 k 次完整哈希降到 2 次。附带提醒：标准 BF 不可删除（位被多元素共享，清位会制造假阴性），需要删除得换 Counting Bloom Filter（4-bit 计数器在置位次数 &gt;15 时饱和，又会引入额外误判）或 Cuckoo Filter。</p>
+<p><strong>思考题</strong>：严格公式 p &#x3D; (1 - e^{-kn&#x2F;m})^k 依赖「k 个坐标独立」。若改用双哈希 h_i &#x3D; h1 + i·h2 (mod m)，k 个坐标在模 m 上共线，显然不独立。请推导：何时双哈希的实际误判率仍收敛到 (1-e^{-kn&#x2F;m})^k？即需要 m 与 h2 满足什么条件（m 为素数？h2 与 m 互素？k ≪ m？），以及在什么参数区间（例如 k 接近 m，或 h2 ≡ 0 mod m 使 k 个坐标完全重合）会让误判率显著偏离理论值甚至出现误判率突然升高？提示：从「第 i 个坐标已在位的条件概率」出发，考察当 i 个坐标已知全为 1 时，第 i+1 个坐标的置 1 概率是否仍为 kn&#x2F;m 的独立估计。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-bloom-filter-false-positive-rate/">https://litongjin.github.io/2026/12/20/foundation/2026-12-20-foundation-bloom-filter-false-positive-rate/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/20/daily/2026-12-20-workbench-daily/" title="工作台日报 · 2026-12-20"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">工作台日报 · 2026-12-20</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/20/foundation/2026-12-20-foundation-k8s-cni-pod-ip-lifecycle/" title="每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/07/16/foundation/2024-07-16-foundation-consistent-hashing-virtual-nodes-data-migration/" title="每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-07-16</div><div class="title">每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移</div></div></a></div><div><a href="/2025/05/11/foundation/2025-05-11-foundation-sliding-window-maximum-monotonic-queue/" title="每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-11</div><div class="title">每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-bellman-ford/" title="每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation/" title="每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度</div></div></a></div><div><a href="/2026/06/23/foundation/2026-06-23-foundation-floyd-warshall/" title="每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-23</div><div class="title">每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-dijkstra/" title="每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">979</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">123</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-20-%C2%B7-Bloom-Filter-%E8%AF%AF%E5%88%A4%E7%8E%87%E7%9A%84%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC%E4%B8%8E%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%95%B0%E9%87%8F%E6%9C%80%E4%BC%98%E8%A7%A3"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E8%AF%AF%E5%88%A4%E7%8E%87%E5%85%AC%E5%BC%8F%E7%9A%84%E9%80%90%E6%AD%A5%E6%8E%A8%E5%AF%BC"><span class="toc-number">1.2.</span> <span class="toc-text">1. 误判率公式的逐步推导</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%93%88%E5%B8%8C%E5%87%BD%E6%95%B0%E6%95%B0%E9%87%8F-k-%E7%9A%84%E6%9C%80%E4%BC%98%E8%A7%A3"><span class="toc-number">1.3.</span> <span class="toc-text">2. 哈希函数数量 k 的最优解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E8%AE%BE%E8%AE%A1%E5%8F%8D%E8%A7%A3%EF%BC%88%E5%B7%A5%E7%A8%8B%E5%85%AC%E5%BC%8F%EF%BC%89"><span class="toc-number">1.4.</span> <span class="toc-text">3. 设计反解（工程公式）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%9C%BA%E5%88%B6%EF%BC%88%E4%BC%AA%E4%BB%A3%E7%A0%81%EF%BC%89"><span class="toc-number">1.5.</span> <span class="toc-text">4. 运行时机制（伪代码）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E4%B8%8E%E5%89%8D%E7%AB%AF%E7%9A%84%E5%B7%B2%E6%9C%89%E8%AE%A4%E7%9F%A5%E5%AF%B9%E6%AF%94"><span class="toc-number">1.6.</span> <span class="toc-text">5. 与前端的已有认知对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.6.1.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.6.2.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/daily/2026-12-20-workbench-daily/" title="工作台日报 · 2026-12-20">工作台日报 · 2026-12-20</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/foundation/2026-12-20-foundation-bloom-filter-false-positive-rate/" title="每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解">每日基础技术总结 · 2026-12-20 · Bloom Filter 误判率的数学推导与哈希函数数量最优解</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/foundation/2026-12-20-foundation-k8s-cni-pod-ip-lifecycle/" title="每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响">每日基础技术总结 · 2026-12-20 · Kubernetes Pod IP 生命周期管理：CNI 插件与网桥配置对网络连通性的影响</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/foundation/2026-12-20-foundation-rag-chunk-size-overlap/" title="每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验">每日基础技术总结 · 2026-12-20 · RAG 检索系统中文本分块（Chunking）大小与重叠（Overlap）的权衡实验</a><time datetime="2026-12-19T23:01:07.000Z" title="发表于 2026-12-20 07:01:07">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/foundation/2026-12-19-foundation-nginx-worker-epoll-accept-dispatch/" title="每日基础技术总结 · 2026-12-19 · Nginx Worker 进程的多路复用架构与事件驱动的 accept() 延迟分发">每日基础技术总结 · 2026-12-19 · Nginx Worker 进程的多路复用架构与事件驱动的 accept() 延迟分发</a><time datetime="2026-12-18T23:00:43.000Z" title="发表于 2026-12-19 07:00:43">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/daily/2026-12-19-workbench-daily/" title="工作台日报 · 2026-12-19">工作台日报 · 2026-12-19</a><time datetime="2026-12-18T23:00:43.000Z" title="发表于 2026-12-19 07:00:43">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
