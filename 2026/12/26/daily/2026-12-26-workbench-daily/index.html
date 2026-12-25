@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>工作台日报 · 2026-12-26 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="工作台日报 · 2026-12-26🔥 行业热点 The Grug Brained Developer (2022) — Hacker News 📌 内容：一篇在开发者社区长期流传的软件工程随笔，用自嘲和夸张的语气讲简单、直接和可维护的工程原则，批评过度设计和过度抽象。 💡 学习：可以借它反思自己项目里的抽象层次、复杂度控制和“够用就好”的工程取舍，是很好的代码评审与设计讨论素材。 🧭 拓">
+<meta property="og:type" content="article">
+<meta property="og:title" content="工作台日报 · 2026-12-26">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/26/daily/2026-12-26-workbench-daily/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="工作台日报 · 2026-12-26🔥 行业热点 The Grug Brained Developer (2022) — Hacker News 📌 内容：一篇在开发者社区长期流传的软件工程随笔，用自嘲和夸张的语气讲简单、直接和可维护的工程原则，批评过度设计和过度抽象。 💡 学习：可以借它反思自己项目里的抽象层次、复杂度控制和“够用就好”的工程取舍，是很好的代码评审与设计讨论素材。 🧭 拓">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-25T23:01:26.000Z">
+<meta property="article:modified_time" content="2026-12-25T23:06:38.848Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="日报">
+<meta property="article:tag" content="AI安全">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="AI基础设施">
+<meta property="article:tag" content="MCP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/26/daily/2026-12-26-workbench-daily/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '工作台日报 · 2026-12-26',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-26 07:06:38'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1003</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">125</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">工作台日报 · 2026-12-26</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-25T23:06:38.848Z" title="更新于 2026-12-26 07:06:38">2026-12-26</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/">工作日记</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="工作台日报 · 2026-12-26"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="工作台日报-·-2026-12-26"><a href="#工作台日报-·-2026-12-26" class="headerlink" title="工作台日报 · 2026-12-26"></a>工作台日报 · 2026-12-26</h1><h2 id="🔥-行业热点"><a href="#🔥-行业热点" class="headerlink" title="🔥 行业热点"></a>🔥 行业热点</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://grugbrain.dev/">The Grug Brained Developer (2022)</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：一篇在开发者社区长期流传的软件工程随笔，用自嘲和夸张的语气讲简单、直接和可维护的工程原则，批评过度设计和过度抽象。</li>
+<li>💡 <strong>学习</strong>：可以借它反思自己项目里的抽象层次、复杂度控制和“够用就好”的工程取舍，是很好的代码评审与设计讨论素材。</li>
+<li>🧭 <strong>拓展</strong>：挑一个自己项目中过度设计的地方，按“最笨但清晰”的方案重写一版，对比可读性和维护成本。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://twitter.com/_sholtodouglas/status/2136543791209455758">Anthropic employee confirms Opus 5.6’s paranoia about rules and guardrails</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：围绕某模型对规则和安全护栏表现出过度保守行为的讨论，反映大模型在对齐与可用性之间的张力。</li>
+<li>💡 <strong>学习</strong>：可了解模型“过度对齐”现象：指令层级冲突、拒答、过度谨慎提示词的成因，以及在产品中如何调参与提示设计缓解。</li>
+<li>🧭 <strong>拓展</strong>：在自己的提示词或 Agent 流程中构造边界用例，记录拒答和误判的模式，形成一份护栏调优清单。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://www.washingtonpost.com/world/2026/12/24/astronauts-conduct-christmas-eve-spacewalk-repair-iss/">Astronauts conduct Christmas Eve spacewalk to repair ISS</a> — <em>Hacker News</em></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/daedlock/hyperbox">Daedlock&#x2F;hyperbox: Hyper fast email client. Linux, macOS and Windows</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：一个主打高速度、跨 Linux&#x2F;macOS&#x2F;Windows 三平台的开源邮件客户端项目。</li>
+<li>💡 <strong>学习</strong>：可学习桌面端跨平台应用的性能优化思路，以及邮件协议（IMAP&#x2F;SMTP）同步与索引的工程实现。</li>
+<li>🧭 <strong>拓展</strong>：拉下源码在本地构建，用大邮箱数据集测其同步与搜索延迟，对比现有客户端。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/">How Google builds a data center supply chain AI platform with ADK and MCP</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：介绍如何用 Google 的 Agent 开发套件 ADK 与 MCP 协议搭建面向数据中心供应链的 AI 平台，属于企业级 Agent 集成案例。</li>
+<li>💡 <strong>学习</strong>：可了解 MCP 作为工具与数据接入标准在真实企业系统中的用法，以及多 Agent 编排与工具调用的架构模式。</li>
+<li>🧭 <strong>拓展</strong>：用 ADK 或同类框架加 MCP server 搭一个最小可用的内部数据查询 Agent，验证工具注册与调用链路。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://eieio.games/shellvetica/">Shellvetica</a> — <em>Hacker News</em></li>
+<li><a target="_blank" rel="noopener" href="https://gist.github.com/abalashov/8d0dcc9f036381b235c0e229541b78c0">Getting Started with Open Models</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：关于如何上手使用开源模型的入门向内容，覆盖选型、部署与调用等常见路径。</li>
+<li>💡 <strong>学习</strong>：可系统了解开源权重模型的本地推理与托管方案选择，以及微调、量化等实践入口。</li>
+<li>🧭 <strong>拓展</strong>：按文中路径用本地推理框架跑通一个开源模型，并做一次量化前后效果与性能对比。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://freenet.org/about/news/freenet-1-0/">Freenet 1.0</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：去中心化、抗审查的分布式网络项目 Freenet 发布 1.0，标志着这一老牌 P2P 项目进入稳定版本阶段。</li>
+<li>💡 <strong>学习</strong>：可了解 P2P 网络的分布式存储、路由与匿名性设计，是分布式系统与隐私网络的典型案例。</li>
+<li>🧭 <strong>拓展</strong>：本地部署节点体验其内容发布与检索流程，观察 DHT 路由与数据复制行为。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://discourse.nixos.org/t/found-a-backdoor-on-my-nixos-laptop-disguised-as-a-nix-update-service/80793">Found a backdoor on my NixOS laptop</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：一位用户讲述在 NixOS 笔记本上发现后门的排查经历，涉及系统完整性与供应链信任问题。</li>
+<li>💡 <strong>学习</strong>：可学习 Linux 主机侧的入侵排查方法：进程与自启动项检查、包来源与哈希校验、日志审计。</li>
+<li>🧭 <strong>拓展</strong>：在自己的机器上做一次基线检查（对比包哈希、检查启动项与网络连接），形成可复用的排查清单。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://docs.inference.coop/">Inference Cooperative</a> — <em>Hacker News</em><ul>
+<li>📌 <strong>内容</strong>：围绕“推理合作社”概念的项目或讨论，探索以协作、共享方式提供大模型推理算力的组织形态。</li>
+<li>💡 <strong>学习</strong>：可了解分布式推理与算力共享的调度、计费与信任机制，以及低成本推理基础设施的思路。</li>
+<li>🧭 <strong>拓展</strong>：用现有开源推理框架搭一个小型共享推理服务，测量吞吐、延迟与成本分摊。</li>
+</ul>
+</li>
+</ul>
+<h2 id="🌟-GitHub-热门开源项目"><a href="#🌟-GitHub-热门开源项目" class="headerlink" title="🌟 GitHub 热门开源项目"></a>🌟 GitHub 热门开源项目</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/NousResearch/hermes-agent">NousResearch&#x2F;hermes-agent（Agent 框架）</a> — <em>GitHub · Python · +9.8k&#x2F;周 · 总 276.2k star</em><ul>
+<li>📌 <strong>是什么</strong>：Nous Research 开源的个人化 AI agent 项目，主打随使用不断积累与成长的 agent 体验，可接入 Claude、Codex 等主流编码助手生态。</li>
+<li>💡 <strong>学习点</strong>：看一个 Python agent 如何组织工具调用、会话状态与多模型适配层，理解”agent 主循环”的工程骨架。</li>
+<li>🧭 <strong>上手</strong>：先按 README 跑通最小对话示例，再顺着入口脚本读一遍工具注册与模型适配的代码。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/OpenMontageInc/OpenMontage">OpenMontageInc&#x2F;OpenMontage（LLM 应用）</a> — <em>GitHub · Python · +7.4k&#x2F;周 · 总 91.1k star</em><ul>
+<li>📌 <strong>是什么</strong>：把一句自然语言需求变成完整视频的开源生产系统，用 agent 串联脚本、动画、配音与剪辑等环节。</li>
+<li>💡 <strong>学习点</strong>：学如何把复杂的创作流程拆成多个可编排的 agent 步骤，再用 FFmpeg&#x2F;Remotion 这类渲染工具收尾。</li>
+<li>🧭 <strong>上手</strong>：用 README 里的示例 prompt 跑一遍最短流程，重点看”脚本→素材→渲染”各阶段之间如何传递中间产物。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/addyosmani/agent-skills">addyosmani&#x2F;agent-skills（Agent Skills）</a> — <em>GitHub · JavaScript · +6.1k&#x2F;周 · 总 126.8k star</em><ul>
+<li>📌 <strong>是什么</strong>：一份”生产级”的工程技能集，把代码评审、测试等实践写成 AI 编码 agent 可加载的技能文件。</li>
+<li>💡 <strong>学习点</strong>：学技能文件的写法：如何用结构化指令把工程规范教给 agent，这对有前端工程习惯的人是最短迁移路径。</li>
+<li>🧭 <strong>上手</strong>：挑一个与前端最相关的技能文件通读，再对照自己平时的 code review 清单改写出一版。</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/cheaper-inference/OmniRoute">cheaper-inference&#x2F;OmniRoute（Agent Skills）</a> — <em>GitHub · TypeScript · +5.8k&#x2F;周 · 总 96.4k star</em><ul>
+<li>📌 <strong>是什么</strong>：~11.8B free tokens a month. 541 providers, 78 with free access. 311 free models. One OpenAI-compatible endpoint. Smart routing, quota-aware fallback, caching, token compression, encrypted keys. Free and open source (MIT). Works with Claude Code, Codex, Cursor, Cline and Copilot.</li>
+</ul>
+</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/thedotmack/claude-mem">thedotmack&#x2F;claude-mem（Agent Skills）</a> — <em>GitHub · TypeScript · +4.1k&#x2F;周 · 总 124.1k star</em><ul>
+<li>📌 <strong>是什么</strong>：给各类编码 agent 加”跨会话记忆”的插件，把会话过程中的动作压缩成摘要，在未来会话中注入相关上下文。</li>
+<li>💡 <strong>学习点</strong>：学 AI 记忆的典型链路：采集→压缩→检索→注入，以及如何在上下文窗口里做取舍。</li>
+<li>🧭 <strong>上手</strong>：装上插件跑一次真实任务，然后去看它存储的记忆数据长什么样，理解压缩策略。</li>
+</ul>
+</li>
+</ul>
+<h2 id="🚀-技能提升点（工作总结汇总）"><a href="#🚀-技能提升点（工作总结汇总）" class="headerlink" title="🚀 技能提升点（工作总结汇总）"></a>🚀 技能提升点（工作总结汇总）</h2><h3 id="1-Vue-双向-watch-的递归守卫"><a href="#1-Vue-双向-watch-的递归守卫" class="headerlink" title="1. Vue 双向 watch 的递归守卫"></a>1. Vue 双向 watch 的递归守卫</h3><ul>
+<li><strong>技能点</strong>：掌握了识别并阻断「状态 A → ref 数组 → 状态 B → 状态 A」双向同步环路的能力，并为每一处回写都加上值比较，避免无意义的更新</li>
+<li><strong>坑点</strong>：折叠状态标志与面板尺寸数组通过两个 watch 互相回写；数组每次都被赋成新引用，deep watch 因此必然触发，即使标志的最终值没有变化也会互相唤醒，最终报出 Maximum recursive updates exceeded</li>
+<li><strong>解决方案</strong>：在回写函数中先算出 next 并逐项比对，相同就直接 return；反向 watch 也先比较当前值与推导值，只有不同才赋值<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">const next = [leftWidth, &#x27;auto&#x27;, rightWidth] as const</span><br><span class="line">if (next[0] === sizes.value[0] &amp;&amp; next[2] === sizes.value[2]) return</span><br><span class="line">sizes.value = [...next]</span><br><span class="line"></span><br><span class="line">watch(sizes, (s) =&gt; &#123;</span><br><span class="line">  const folded = s[0] === 0</span><br><span class="line">  if (isLeftFolded.value !== folded) isLeftFolded.value = folded   // 只在不同才写</span><br><span class="line">&#125;, &#123; deep: true &#125;)</span><br></pre></td></tr></table></figure></li>
+<li><strong>拓展</strong>：这类「两层状态镜像」可以提前收敛成单一数据源（只保留 sizes，折叠状态由它派生），改动时优先检查是否存在这种可删除的同步代码</li>
+<li><em>来源：admin-workspace-new 2026-08-11</em></li>
+</ul>
+<h3 id="2-事件冒泡的修复归属"><a href="#2-事件冒泡的修复归属" class="headerlink" title="2. 事件冒泡的修复归属"></a>2. 事件冒泡的修复归属</h3><ul>
+<li><strong>技能点</strong>：学会区分「组件缺陷」与「调用点上下文不匹配」：共享组件的点击语义保持中性，由业务侧按自身 DOM 层级决定是否阻止冒泡</li>
+<li><strong>坑点</strong>：footer 里的复制按钮没有阻止冒泡，点击后冒泡到外层卡片的 @click，误触发了题目的展开与收起；第一反应是去共享组件 copyText.vue 里加 stopPropagation，但那样会污染所有调用方</li>
+<li><strong>解决方案</strong>：在业务组件中就地加 @click.stop，共享组件的 handleCopy 保持无 event 参数、不做阻止冒泡（已回退），仅通过 copyText prop 区分「展示文本」与「实际复制的值」<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&lt;CopyText</span><br><span class="line">  :text=&quot;`题目编号: $&#123;data.questionId&#125;`&quot;</span><br><span class="line">  :copyText=&quot;data.questionId&quot;</span><br><span class="line">  @click.stop</span><br><span class="line">/&gt;</span><br></pre></td></tr></table></figure></li>
+<li><strong>拓展</strong>：对于所有可点击的原子组件，都可以考虑约定 onCopy 或 disabled 之类的扩展点，而不是在内部吞掉事件</li>
+<li><em>来源：admin-workspace-new 2026-08-11</em></li>
+</ul>
+<h3 id="3-共享组件的扩展边界"><a href="#3-共享组件的扩展边界" class="headerlink" title="3. 共享组件的扩展边界"></a>3. 共享组件的扩展边界</h3><ul>
+<li><strong>技能点</strong>：掌握了以最小侵入方式增强通用组件的能力：用条件插槽透传定制 UI，用常量加上字面量联合类型收敛可选值，并让新参数为空时自动退化为原有行为</li>
+<li><strong>坑点</strong>：业务方不知道 :toolbar-order 可以传哪些名字，公式、填空等按钮必须额外配 customButtons 才能用；折叠图标也只能改组件源码才能替换，定制成本被转嫁给了每个调用方</li>
+<li><strong>解决方案</strong>：导出 TOOLBAR_BUTTONS 常量与 ToolbarButtonName 类型，并在内部 handler 中无条件注册内置按钮；折叠 UI 新增 #start-collapsible 插槽（用 $slots 检测后透传），官方图标则 display:none；storageKey 传空时 saveStorage 自动跳过，不影响旧调用<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">export const TOOLBAR_BUTTONS = [&#x27;undo&#x27;,&#x27;redo&#x27;,&#x27;clean&#x27;,&#x27;formula&#x27;,&#x27;fillInInsert&#x27;,&#x27;image&#x27;] as const</span><br><span class="line">export type ToolbarButtonName = typeof TOOLBAR_BUTTONS[number]</span><br><span class="line"></span><br><span class="line">// 透传定制插槽，未传则不渲染</span><br><span class="line">&lt;template v-if=&quot;$slots[&#x27;start-collapsible&#x27;]&quot; #start-collapsible=&quot;scope&quot;&gt;</span><br><span class="line">  &lt;slot name=&quot;start-collapsible&quot; v-bind=&quot;scope&quot; /&gt;</span><br><span class="line">&lt;/template&gt;</span><br></pre></td></tr></table></figure></li>
+<li><strong>拓展</strong>：这类「能力下放、配置外置」的模式可以沉淀为团队的组件扩展约定：先提供插槽，再提供常量枚举，最后才允许新增 props</li>
+<li><em>来源：admin-workspace-new 2026-08-11</em></li>
+</ul>
+<h3 id="4-编辑结果写入磁盘后的回读校验"><a href="#4-编辑结果写入磁盘后的回读校验" class="headerlink" title="4. 编辑结果写入磁盘后的回读校验"></a>4. 编辑结果写入磁盘后的回读校验</h3><ul>
+<li><strong>技能点</strong>：养成了「改完必须看到磁盘内容再确认」的习惯，能够识别会话切换、工具静默失败导致的内存与磁盘不一致</li>
+<li><strong>坑点</strong>：会话前期对 toolbarConfig.ts 和 detailComment.vue 的部分 edit 实际没有写入磁盘，切换会话后磁盘上仍是旧版本，如果只凭「已修改成功」的印象继续往下做，就会出现改动丢失却毫无察觉的情况</li>
+<li><strong>解决方案</strong>：任务收尾时逐个文件回读磁盘内容，或跑 lint 和编译验证，确认改动真实生效；发现丢失就重新应用</li>
+<li><strong>拓展</strong>：可固化为交付前的一步「改动清单 ↔ 磁盘 diff 核对」，对多文件批量编辑尤其必要</li>
+<li><em>来源：admin-workspace-new 2026-08-11</em></li>
+</ul>
+<h3 id="5-多副本代码版本差异"><a href="#5-多副本代码版本差异" class="headerlink" title="5. 多副本代码版本差异"></a>5. 多副本代码版本差异</h3><ul>
+<li><strong>技能点</strong>：掌握了跨 clone、跨分支协作时的取证方法：引用历史结论前，先确认目标副本里对应的文件与分支是否存在</li>
+<li><strong>坑点</strong>：同一项目的多个 clone 停在不同分支或 commit，按目录路径假设副本存在就会误判为文件缺失；线上异常也可能是测试环境跑的是旧分支代码，排查时容易走错方向</li>
+<li><strong>解决方案</strong>：先 git show master:&lt;文件&gt; 对比部署分支，用 grep 建立文件影响清单确认现状，再决定方案；对「主库专属」这类旧结论，只作参考、以当前实际代码为准<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">git show master:src/service/file.ts</span><br><span class="line"># 现场核实分支与文件是否存在，再决定是否沿用记忆中的排坑结论</span><br></pre></td></tr></table></figure></li>
+<li><strong>拓展</strong>：长期方案是把「副本 → 分支 → 关键文件」对照写进仓库索引，减少每次临时核实</li>
+<li><em>来源：admin-workspace-hr 2026-09-24 &#x2F; 2026-10-29</em></li>
+</ul>
+<h3 id="6-排坑经验的分层沉淀"><a href="#6-排坑经验的分层沉淀" class="headerlink" title="6. 排坑经验的分层沉淀"></a>6. 排坑经验的分层沉淀</h3><ul>
+<li><strong>技能点</strong>：建立了「硬约束、场景索引、领域文档、当日日报」四层记忆结构，能区分稳定结论与过程流水账，做到结论复用而不膨胀</li>
+<li><strong>坑点</strong>：把试错过程、已被覆盖的旧方案和稳定结论混写在一起，文档越写越长、检索成本上升，而且过时结论会被反复引用（如「主库专属」标注失效）</li>
+<li><strong>解决方案</strong>：MEMORY.md 只保留每次必须遵守的硬约束和场景到文档的索引；每天随手写日报；任务结束时把稳定结论汇总进对应领域文档，并更新索引一行</li>
+<li><strong>拓展</strong>：对失效结论要显式标注过时，并写明修正日期与出处，避免历史条目继续误导后续会话</li>
+<li><em>来源：admin-workspace-new &#x2F; admin-workspace-hr &#x2F; admin-workspace-test MEMORY.md</em></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/26/daily/2026-12-26-workbench-daily/">https://litongjin.github.io/2026/12/26/daily/2026-12-26-workbench-daily/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%97%A5%E6%8A%A5/">日报</a><a class="post-meta__tags" href="/tags/AI%E5%AE%89%E5%85%A8/">AI安全</a><a class="post-meta__tags" href="/tags/AI-Agent/">AI Agent</a><a class="post-meta__tags" href="/tags/AI%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD/">AI基础设施</a><a class="post-meta__tags" href="/tags/MCP/">MCP</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="next-post pull-full"><a href="/2026/12/26/foundation/2026-12-26-foundation-embedding-distance-concentration/" title="每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2026/11/23/daily/2026-11-23-workbench-daily/" title="工作台日报 · 2026-11-23"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-23</div><div class="title">工作台日报 · 2026-11-23</div></div></a></div><div><a href="/2026/09/10/daily/2026-09-10-workbench-daily/" title="工作台日报 · 2026-09-10"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-10</div><div class="title">工作台日报 · 2026-09-10</div></div></a></div><div><a href="/2026/09/14/daily/2026-09-14-workbench-daily/" title="工作台日报 · 2026-09-14"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-14</div><div class="title">工作台日报 · 2026-09-14</div></div></a></div><div><a href="/2026/09/25/daily/2026-09-25-workbench-daily/" title="工作台日报 · 2026-09-25"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-25</div><div class="title">工作台日报 · 2026-09-25</div></div></a></div><div><a href="/2026/09/28/daily/2026-09-28-workbench-daily/" title="工作台日报 · 2026-09-28"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-28</div><div class="title">工作台日报 · 2026-09-28</div></div></a></div><div><a href="/2026/10/02/daily/2026-10-02-workbench-daily/" title="工作台日报 · 2026-10-02"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-02</div><div class="title">工作台日报 · 2026-10-02</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1003</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">125</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8F%B0%E6%97%A5%E6%8A%A5-%C2%B7-2026-12-26"><span class="toc-number">1.</span> <span class="toc-text">工作台日报 · 2026-12-26</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%A5-%E8%A1%8C%E4%B8%9A%E7%83%AD%E7%82%B9"><span class="toc-number">1.1.</span> <span class="toc-text">🔥 行业热点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8C%9F-GitHub-%E7%83%AD%E9%97%A8%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.2.</span> <span class="toc-text">🌟 GitHub 热门开源项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%9A%80-%E6%8A%80%E8%83%BD%E6%8F%90%E5%8D%87%E7%82%B9%EF%BC%88%E5%B7%A5%E4%BD%9C%E6%80%BB%E7%BB%93%E6%B1%87%E6%80%BB%EF%BC%89"><span class="toc-number">1.3.</span> <span class="toc-text">🚀 技能提升点（工作总结汇总）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Vue-%E5%8F%8C%E5%90%91-watch-%E7%9A%84%E9%80%92%E5%BD%92%E5%AE%88%E5%8D%AB"><span class="toc-number">1.3.1.</span> <span class="toc-text">1. Vue 双向 watch 的递归守卫</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BA%8B%E4%BB%B6%E5%86%92%E6%B3%A1%E7%9A%84%E4%BF%AE%E5%A4%8D%E5%BD%92%E5%B1%9E"><span class="toc-number">1.3.2.</span> <span class="toc-text">2. 事件冒泡的修复归属</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%85%B1%E4%BA%AB%E7%BB%84%E4%BB%B6%E7%9A%84%E6%89%A9%E5%B1%95%E8%BE%B9%E7%95%8C"><span class="toc-number">1.3.3.</span> <span class="toc-text">3. 共享组件的扩展边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E7%BC%96%E8%BE%91%E7%BB%93%E6%9E%9C%E5%86%99%E5%85%A5%E7%A3%81%E7%9B%98%E5%90%8E%E7%9A%84%E5%9B%9E%E8%AF%BB%E6%A0%A1%E9%AA%8C"><span class="toc-number">1.3.4.</span> <span class="toc-text">4. 编辑结果写入磁盘后的回读校验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E5%A4%9A%E5%89%AF%E6%9C%AC%E4%BB%A3%E7%A0%81%E7%89%88%E6%9C%AC%E5%B7%AE%E5%BC%82"><span class="toc-number">1.3.5.</span> <span class="toc-text">5. 多副本代码版本差异</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E6%8E%92%E5%9D%91%E7%BB%8F%E9%AA%8C%E7%9A%84%E5%88%86%E5%B1%82%E6%B2%89%E6%B7%80"><span class="toc-number">1.3.6.</span> <span class="toc-text">6. 排坑经验的分层沉淀</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/daily/2026-12-26-workbench-daily/" title="工作台日报 · 2026-12-26">工作台日报 · 2026-12-26</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/foundation/2026-12-26-foundation-embedding-distance-concentration/" title="每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象">每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/foundation/2026-12-26-foundation-manacher-palindrome-linear/" title="每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性">每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/foundation/2026-12-26-foundation-elasticsearch-fst-term-dictionary/" title="每日基础技术总结 · 2026-12-26 · Elasticsearch 倒排索引中 Term Dictionary 的 FST 结构与内存占用优化">每日基础技术总结 · 2026-12-26 · Elasticsearch 倒排索引中 Term Dictionary 的 FST 结构与内存占用优化</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/25/daily/2026-12-25-workbench-daily/" title="工作台日报 · 2026-12-25">工作台日报 · 2026-12-25</a><time datetime="2026-12-24T23:01:59.000Z" title="发表于 2026-12-25 07:01:59">2026-12-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/25/foundation/2026-12-25-foundation-bert-mlm-label-smoothing/" title="每日基础技术总结 · 2026-12-25 · BERT Masked Language Modeling 标签平滑（Label Smoothing）的改进效应">每日基础技术总结 · 2026-12-25 · BERT Masked Language Modeling 标签平滑（Label Smoothing）的改进效应</a><time datetime="2026-12-24T23:01:59.000Z" title="发表于 2026-12-25 07:01:59">2026-12-25</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>

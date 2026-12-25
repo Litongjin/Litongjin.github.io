@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性📚 今日主题 Manacher 算法如何利用回文对称性将时间复杂度降至线性（算法与数据结构）  1. 核心概念速览定义：Manacher 算法在 O(n) 时间内计算字符串每个中心的最长回文半径，进而得到最长回文子串与所有回文中心信息。 本质：先插入分隔符把奇偶回文统一为奇回文；维护当前已">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/26/foundation/2026-12-26-foundation-manacher-palindrome-linear/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性📚 今日主题 Manacher 算法如何利用回文对称性将时间复杂度降至线性（算法与数据结构）  1. 核心概念速览定义：Manacher 算法在 O(n) 时间内计算字符串每个中心的最长回文半径，进而得到最长回文子串与所有回文中心信息。 本质：先插入分隔符把奇偶回文统一为奇回文；维护当前已">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-25T23:01:26.000Z">
+<meta property="article:modified_time" content="2026-12-25T23:06:38.851Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="算法与数据结构">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/26/foundation/2026-12-26-foundation-manacher-palindrome-linear/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-26 07:06:38'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1003</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">125</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-25T23:06:38.851Z" title="更新于 2026-12-26 07:06:38">2026-12-26</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-26-·-Manacher-算法如何利用回文对称性将时间复杂度降至线性"><a href="#每日基础技术总结-·-2026-12-26-·-Manacher-算法如何利用回文对称性将时间复杂度降至线性" class="headerlink" title="每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性"></a>每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>Manacher 算法如何利用回文对称性将时间复杂度降至线性</strong>（算法与数据结构）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><p><strong>定义</strong>：Manacher 算法在 O(n) 时间内计算字符串每个中心的最长回文半径，进而得到最长回文子串与所有回文中心信息。</p>
+<p><strong>本质</strong>：先插入分隔符把奇偶回文统一为奇回文；维护当前已探测到的最右回文区间 [C,R]；对位置 i，若 i&lt;R，则利用其关于 C 的镜像 j&#x3D;2C-i 的已知半径，将 p[i] 初始化为 min(p[j], R-i)，再做中心扩展；否则从 0 开始扩展。R 单调右移使总扩展次数摊还为 O(n)。</p>
+<p><strong>解决什么问题</strong>：把朴素中心扩展的最坏 O(n^2) 降为 O(n)，并输出全部中心半径，而不仅是单个最长回文。</p>
+<p><strong>体系位置</strong>：字符串算法中的回文结构基础，与 KMP 的失败函数、Z 函数同属“利用已计算结构避免重复比较”的线性扫描范式；也是回文树&#x2F;回文自动机、回文计数与文本分析的前置直觉。</p>
+<p><strong>为什么必须掌握</strong>：它同时展示对称性复用、边界裁剪与摊还分析三个底层技巧；能纠正“内层 while 必然导致平方复杂度”的直觉错误；对前端工程中的字符串匹配、编辑器语法高亮、增量 diff 与缓存复用也有直接迁移价值。</p>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><ol>
+<li><p>预处理：t &#x3D; # s0 # s1 # … #，长度 m&#x3D;2n+1。所有回文在 t 中都是奇回文，中心可能是原字符（奇长度）或 #（偶长度）。</p>
+</li>
+<li><p>半径定义：p[i] 为以 i 为中心向左右扩展的步数（不含中心）。t 中回文区间为 [i-p[i], i+p[i]]，对应原串回文长度恰为 p[i]。</p>
+</li>
+<li><p>维护最右边界：C 为当前最右回文的中心，R&#x3D;C+p[C] 为该回文最右下标。处理 i 时，若 i&lt;R，则 i 关于 C 的镜像 j&#x3D;2C-i 的半径 p[j] 已计算。由于 [C-p[C], C+p[C]] 内关于 C 对称，i 与 j 周围字符镜像相同，因此 i 至少可继承 p[j] 的半径；但 j 的回文可能越过 C 的左边界，越界部分不被当前最右回文保证，故只能继承到右边界：p[i] &#x3D; min(p[j], R-i)。</p>
+</li>
+<li><p>中心扩展：以该下界为起点继续比较 t[i-p[i]-1] 与 t[i+p[i]+1]，直到失配或越界。</p>
+</li>
+<li><p>更新边界：若 i+p[i]&gt;R，则 C&#x3D;i，R&#x3D;i+p[i]。R 只增不减。</p>
+</li>
+<li><p>复杂度摊还：每次 while 成功扩展都使 R 增加至少 1；R 最大为 m-1，所以成功扩展总次数 O(m)。每个 i 还有一次失败比较，总 O(m)。空间 O(n) 存 t 与 p。</p>
+</li>
+</ol>
+<p>伪代码：<br>for i in 0..m-1:<br>    if i &lt; R: p[i] &#x3D; min(p[2*C-i], R-i)<br>    else: p[i] &#x3D; 0<br>    while i-p[i]-1 &gt;&#x3D; 0 and i+p[i]+1 &lt; m and t[i-p[i]-1] &#x3D;&#x3D; t[i+p[i]+1]:<br>        p[i] +&#x3D; 1<br>    if i+p[i] &gt; R:<br>        C &#x3D; i; R &#x3D; i+p[i]</p>
+<p>与前端已有知识的对比：朴素回文检测等价于对每个中心做双指针扩展，最坏 O(n^2)；KMP 用 pi 数组复用模式串自身的前后缀重叠信息，使主串指针不回退；Manacher 用 p 数组复用镜像中心的回文信息，使右边界不回退。二者都不是“缓存所有子问题”，而是只缓存足以裁剪当前计算的最小状态，并用边界条件保守截断。前端的 memoization 若缺少依赖边界，容易缓存失效；Manacher 的 min(p[j], R-i) 正是带边界条件的确定性复用。</p>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line">// 返回最长回文子串的长度、起点与内容；p[i] 为不含中心的扩展步数</span><br><span class="line">function manacher(s) &#123;</span><br><span class="line">  if (s.length === 0) return &#123; len: 0, start: 0, text: &#x27;&#x27; &#125;;</span><br><span class="line">  const t = &#x27;#&#x27; + s.split(&#x27;&#x27;).join(&#x27;#&#x27;) + &#x27;#&#x27;; // 插入分隔符，统一奇偶回文</span><br><span class="line">  const m = t.length;</span><br><span class="line">  const p = new Array(m).fill(0); // p[i]：以 i 为中心的扩展步数</span><br><span class="line">  let C = 0, R = 0; // 当前最右回文中心与最右下标</span><br><span class="line">  let maxLen = 0, center = 0;</span><br><span class="line"></span><br><span class="line">  for (let i = 0; i &lt; m; i++) &#123;</span><br><span class="line">    if (i &lt; R) &#123;</span><br><span class="line">      const j = 2 * C - i; // i 关于 C 的镜像中心</span><br><span class="line">      p[i] = Math.min(p[j], R - i); // 只继承被当前右边界截断后的已知半径</span><br><span class="line">    &#125;</span><br><span class="line">    while (</span><br><span class="line">      i - p[i] - 1 &gt;= 0 &amp;&amp;</span><br><span class="line">      i + p[i] + 1 &lt; m &amp;&amp;</span><br><span class="line">      t[i - p[i] - 1] === t[i + p[i] + 1]</span><br><span class="line">    ) &#123;</span><br><span class="line">      p[i]++; // 成功扩展一次，后续会推动 R 右移</span><br><span class="line">    &#125;</span><br><span class="line">    if (i + p[i] &gt; R) &#123;</span><br><span class="line">      C = i;</span><br><span class="line">      R = i + p[i]; // R 单调不减，是摊还 O(n) 的关键</span><br><span class="line">    &#125;</span><br><span class="line">    if (p[i] &gt; maxLen) &#123;</span><br><span class="line">      maxLen = p[i];</span><br><span class="line">      center = i;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  const start = Math.floor((center - maxLen) / 2); // t 的区间映射回原串起点</span><br><span class="line">  return &#123; len: maxLen, start, text: s.slice(start, start + maxLen) &#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">// 验证</span><br><span class="line">console.log(manacher(&#x27;abba&#x27;)); // &#123; len: 4, start: 0, text: &#x27;abba&#x27; &#125;</span><br><span class="line">console.log(manacher(&#x27;xabba&#x27;)); // &#123; len: 4, start: 1, text: &#x27;abba&#x27; &#125;</span><br><span class="line">console.log(manacher(&#x27;aba&#x27;)); // &#123; len: 3, start: 0, text: &#x27;aba&#x27; &#125;</span><br><span class="line">console.log(manacher(&#x27;a&#x27;)); // &#123; len: 1, start: 0, text: &#x27;a&#x27; &#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><p><strong>误区 1：直接令 p[i]&#x3D;p[j]，省略 min(p[j], R-i)。</strong> 镜像点 j 的回文可能越过当前最右回文左边界，越过部分不被 [C,R] 的对称性保证；直接复制会把未验证的相等关系带入 i，导致半径错误甚至越界。正确做法是以 min(p[j], R-i) 为下界，再扩展。</p>
+<p><strong>误区 2：看到内层 while 就判定最坏 O(n^2)。</strong> while 的成功扩展会推动 R 右移，而 R 单调不减且上界为 2n；所有中心成功扩展的总次数是 O(n)，每个中心最多再加一次失败比较，因此总 O(n)。若在算法中让 R 回退，或对每个前缀从头重跑，摊还前提被破坏，才会退化。</p>
+<p><strong>附加注意</strong>：p[i] 的定义必须与长度换算一致。若 p[i] 定义为不含中心的扩展步数，原串回文长度就是 p[i]；若定义为含中心的半径，则长度换算变为 p[i]-1 等形式，混用会导致差一错误。</p>
+<p><strong>思考题</strong>：Manacher 的线性来自全局 R 单调右移。若需求改为对字符串的每个前缀在线输出其最长回文子串（流式追加字符），能否直接复用同一组 C&#x2F;R 与 p 数组？为什么摊还分析仍然成立或不成立？提示：追加字符会改变已有中心的可扩展上界，回文半径可能增长，R 的单调性需要重新定义。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/26/foundation/2026-12-26-foundation-manacher-palindrome-linear/">https://litongjin.github.io/2026/12/26/foundation/2026-12-26-foundation-manacher-palindrome-linear/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/26/foundation/2026-12-26-foundation-embedding-distance-concentration/" title="每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/26/foundation/2026-12-26-foundation-elasticsearch-fst-term-dictionary/" title="每日基础技术总结 · 2026-12-26 · Elasticsearch 倒排索引中 Term Dictionary 的 FST 结构与内存占用优化"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-26 · Elasticsearch 倒排索引中 Term Dictionary 的 FST 结构与内存占用优化</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/07/16/foundation/2024-07-16-foundation-consistent-hashing-virtual-nodes-data-migration/" title="每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-07-16</div><div class="title">每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移</div></div></a></div><div><a href="/2025/05/11/foundation/2025-05-11-foundation-sliding-window-maximum-monotonic-queue/" title="每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-11</div><div class="title">每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-bellman-ford/" title="每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation/" title="每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度</div></div></a></div><div><a href="/2026/06/23/foundation/2026-06-23-foundation-floyd-warshall/" title="每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-23</div><div class="title">每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-dijkstra/" title="每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1003</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">125</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-26-%C2%B7-Manacher-%E7%AE%97%E6%B3%95%E5%A6%82%E4%BD%95%E5%88%A9%E7%94%A8%E5%9B%9E%E6%96%87%E5%AF%B9%E7%A7%B0%E6%80%A7%E5%B0%86%E6%97%B6%E9%97%B4%E5%A4%8D%E6%9D%82%E5%BA%A6%E9%99%8D%E8%87%B3%E7%BA%BF%E6%80%A7"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.1.3.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.1.4.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/daily/2026-12-26-workbench-daily/" title="工作台日报 · 2026-12-26">工作台日报 · 2026-12-26</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/foundation/2026-12-26-foundation-embedding-distance-concentration/" title="每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象">每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/foundation/2026-12-26-foundation-manacher-palindrome-linear/" title="每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性">每日基础技术总结 · 2026-12-26 · Manacher 算法如何利用回文对称性将时间复杂度降至线性</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/foundation/2026-12-26-foundation-elasticsearch-fst-term-dictionary/" title="每日基础技术总结 · 2026-12-26 · Elasticsearch 倒排索引中 Term Dictionary 的 FST 结构与内存占用优化">每日基础技术总结 · 2026-12-26 · Elasticsearch 倒排索引中 Term Dictionary 的 FST 结构与内存占用优化</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/25/daily/2026-12-25-workbench-daily/" title="工作台日报 · 2026-12-25">工作台日报 · 2026-12-25</a><time datetime="2026-12-24T23:01:59.000Z" title="发表于 2026-12-25 07:01:59">2026-12-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/25/foundation/2026-12-25-foundation-bert-mlm-label-smoothing/" title="每日基础技术总结 · 2026-12-25 · BERT Masked Language Modeling 标签平滑（Label Smoothing）的改进效应">每日基础技术总结 · 2026-12-25 · BERT Masked Language Modeling 标签平滑（Label Smoothing）的改进效应</a><time datetime="2026-12-24T23:01:59.000Z" title="发表于 2026-12-25 07:01:59">2026-12-25</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
