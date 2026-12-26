@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态/动态场景下的选择依据 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据📚 今日主题 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据（算法与数据结构）  1. 核心概念速览 核心概念速览   区间树（Interval Tree，本文指增强平衡 BST）：维护区间集合 S&#x3D;{[l_i,r_i]}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/27/foundation/2026-12-27-foundation-interval-tree-vs-segment-tree/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据📚 今日主题 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据（算法与数据结构）  1. 核心概念速览 核心概念速览   区间树（Interval Tree，本文指增强平衡 BST）：维护区间集合 S&#x3D;{[l_i,r_i]}">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-26T23:01:48.000Z">
+<meta property="article:modified_time" content="2026-12-26T23:06:15.246Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="算法与数据结构">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/27/foundation/2026-12-27-foundation-interval-tree-vs-segment-tree/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态/动态场景下的选择依据',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-27 07:06:15'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1007</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">125</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态/动态场景下的选择依据</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-26T23:01:48.000Z" title="发表于 2026-12-27 07:01:48">2026-12-27</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-26T23:06:15.246Z" title="更新于 2026-12-27 07:06:15">2026-12-27</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态/动态场景下的选择依据"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-27-·-区间树（Interval-Tree）与线段树在静态-动态场景下的选择依据"><a href="#每日基础技术总结-·-2026-12-27-·-区间树（Interval-Tree）与线段树在静态-动态场景下的选择依据" class="headerlink" title="每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据"></a>每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据</strong>（算法与数据结构）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><ol>
+<li>核心概念速览</li>
+</ol>
+<ul>
+<li>区间树（Interval Tree，本文指增强平衡 BST）：维护区间集合 S&#x3D;{[l_i,r_i]}，以 l 为 BST 序，节点增强 maxR&#x3D;该子树内最大右端点。支持动态 insert&#x2F;delete 与 overlap(q&#x3D;[ql,qr]) 检索，平衡时查询 O(log n + k)，k 为输出区间数；核心剪枝不变量是左子树 maxR&lt;ql 时整枝不可能相交。</li>
+<li>线段树（Segment Tree）：把序列下标区间 [L,R] 递归二分，每个节点维护一个可结合聚合值（sum&#x2F;min&#x2F;max&#x2F;gcd 等）。支持点更新&#x2F;区间查询 O(log n)，配合 lazy 支持区间修改。它解决的是序列区间聚合与更新，不是区间集合相交检索。</li>
+<li>选择依据：先看语义对象是“区间集合检索”还是“序列区间聚合”；再看离线静态还是在线动态。静态且只查询可优先排序+二分&#x2F;前缀 max、前缀和、稀疏表、扫描线；动态插入删除区间集合选平衡区间树；动态序列更新+区间聚合选树状数组&#x2F;线段树，区间修改加 lazy，坐标域大用动态开点或离散化。</li>
+<li>位置与必要性：二者是空间&#x2F;时间索引与分治聚合的基础结构，出现在日程冲突、基因组区间、计算几何、数据库&#x2F;日志检索、编译器 source map、前端时间轴命中与虚拟列表可见性计算。必须掌握是因为名称相近而语义、复杂度、动态性假设完全不同，误用会把 O(log n+k) 退化为 O(n) 或引入错误不变量。</li>
+</ul>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><ol start="2">
+<li>底层原理剖析<br>区间树不变量与查询：</li>
+</ol>
+<ul>
+<li>BST key&#x3D;区间左端点 l；每个节点维护 maxR&#x3D;max(自身 r, 左.maxR, 右.maxR)。</li>
+<li>Query(node,q)：若 node.left.maxR &gt;&#x3D; q.l，左子树存在可能重叠，递归；若 node.l &lt;&#x3D; q.r 且 node.r &gt;&#x3D; q.l，输出；若 node.l &lt;&#x3D; q.r，右子树才可能（右子树 l 均 &gt;&#x3D; node.l，若 node.l&gt;q.r 则右全不交）。输出敏感 O(log n+k)。</li>
+<li>插入&#x2F;删除后必须沿路径重算 maxR，并用 AVL&#x2F;红黑&#x2F;Treap 维持平衡；普通 BST 遇有序 l 退化 O(n)。<br>伪代码：<br>IntervalQuery(node, ql, qr, out):<br>if node &#x3D;&#x3D; null: return<br>if node.left !&#x3D; null and node.left.maxR &gt;&#x3D; ql: IntervalQuery(node.left, ql, qr, out)<br>if node.l &lt;&#x3D; qr and node.r &gt;&#x3D; ql: out.append(node.interval)<br>if node.l &lt;&#x3D; qr: IntervalQuery(node.right, ql, qr, out)</li>
+</ul>
+<p>线段树不变量与查询：</p>
+<ul>
+<li>节点 p 覆盖 [l,r]，tree[p]&#x3D;combine(tree[2p],tree[2p+1])；查询把 [ql,qr] 分解为 O(log n) 个规范覆盖节点并 combine。</li>
+<li>点更新沿根到叶路径重算；区间修改用 lazy 标记表示“已作用于当前节点、尚未下传子节点”，访问子节点前 pushdown。<br>伪代码：<br>SegQuery(p,l,r,ql,qr):<br>if ql&lt;&#x3D;l and r&lt;&#x3D;qr: return tree[p]<br>pushdown(p)<br>m&#x3D;(l+r)&gt;&gt;1; res&#x3D;identity<br>if ql&lt;&#x3D;m: res&#x3D;combine(res, SegQuery(2p,l,m,ql,qr))<br>if qr&gt;m: res&#x3D;combine(res, SegQuery(2p+1,m+1,r,ql,qr))<br>return res</li>
+</ul>
+<p>静态&#x2F;动态选择矩阵：</p>
+<ul>
+<li>静态区间集合+重叠检索：按 l 排序，前缀 maxR + 二分可做存在性；输出全部重叠可离线扫描线或构建区间树。</li>
+<li>静态数组+区间聚合：可减聚合用前缀和 O(1)，幂等聚合用稀疏表 O(1)，否则线段树&#x2F;归并树。</li>
+<li>动态序列点更新+区间聚合：树状数组（可逆聚合）或线段树（一般聚合）。</li>
+<li>动态序列区间修改+区间聚合：lazy 线段树；坐标域巨大且稀疏用动态开点。</li>
+<li>动态区间集合插入&#x2F;删除+相交检索：平衡区间树；若还按点覆盖计数，需额外增强或换扫描线&#x2F;分块。<br>与前端已有概念对比：前端数组 filter&#x2F;slice 做区间筛选是 O(n) 线性扫描；虚拟列表的可见区间计算本质是排序数组+二分，属于静态索引；区间树是把“排序+maxR 剪枝”固化为动态不变量。线段树类似把不可变状态上的区间聚合做成可增量重算的索引，lazy 类似批量变更延迟提交，但关键差异是它依赖下标二分结构而非组件树。TS 接口是编译期形状约束且类型擦除，Java interface 可有运行时多态表；区间树&#x2F;线段树的 maxR 与聚合不变量是运行期数据约束，类型系统不能替你维护。</li>
+</ul>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line">3. 基础代码与实战验证</span><br><span class="line">以下 TypeScript/JavaScript 极简实现只验证不变量：区间树查询剪枝；线段树点更新与区间和查询。生产区间树需替换为 AVL/红黑/Treap。</span><br><span class="line"></span><br><span class="line">// 区间树节点：l 为 BST key，maxR 为子树最大右端点</span><br><span class="line">class ITNode &#123;</span><br><span class="line">  constructor(l, r) &#123; this.l = l; this.r = r; this.maxR = r; this.left = null; this.right = null; &#125;</span><br><span class="line">&#125;</span><br><span class="line">function itInsert(root, l, r) &#123;</span><br><span class="line">  if (!root) return new ITNode(l, r);</span><br><span class="line">  if (l &lt; root.l) root.left = itInsert(root.left, l, r);</span><br><span class="line">  else root.right = itInsert(root.right, l, r);</span><br><span class="line">  // 回溯维护 maxR：查询剪枝依赖该值</span><br><span class="line">  root.maxR = Math.max(root.r, root.left ? root.left.maxR : -Infinity, root.right ? root.right.maxR : -Infinity);</span><br><span class="line">  return root;</span><br><span class="line">&#125;</span><br><span class="line">function itQuery(root, ql, qr, out = []) &#123;</span><br><span class="line">  if (!root) return out;</span><br><span class="line">  // 左子树最大右端点 &lt; ql，则左子树全部在查询区间左侧，整枝剪掉</span><br><span class="line">  if (root.left &amp;&amp; root.left.maxR &gt;= ql) itQuery(root.left, ql, qr, out);</span><br><span class="line">  // 相交条件：l &lt;= qr 且 r &gt;= ql</span><br><span class="line">  if (root.l &lt;= qr &amp;&amp; root.r &gt;= ql) out.push([root.l, root.r]);</span><br><span class="line">  // 右子树 l 均 &gt;= root.l；若 root.l &gt; qr，右子树不可能与查询相交</span><br><span class="line">  if (root.l &lt;= qr) itQuery(root.right, ql, qr, out);</span><br><span class="line">  return out;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">class SegTree &#123;</span><br><span class="line">  constructor(a) &#123; this.n = a.length; this.t = new Array(4 * this.n).fill(0); this.build(1, 0, this.n - 1, a); &#125;</span><br><span class="line">  build(p, l, r, a) &#123;</span><br><span class="line">    if (l === r) &#123; this.t[p] = a[l]; return; &#125;</span><br><span class="line">    const m = (l + r) &gt;&gt; 1;</span><br><span class="line">    this.build(p &lt;&lt; 1, l, m, a); this.build((p &lt;&lt; 1) | 1, m + 1, r, a);</span><br><span class="line">    this.t[p] = this.t[p &lt;&lt; 1] + this.t[(p &lt;&lt; 1) | 1]; // 聚合不变量</span><br><span class="line">  &#125;</span><br><span class="line">  update(p, l, r, i, v) &#123;</span><br><span class="line">    if (l === r) &#123; this.t[p] = v; return; &#125;</span><br><span class="line">    const m = (l + r) &gt;&gt; 1;</span><br><span class="line">    if (i &lt;= m) this.update(p &lt;&lt; 1, l, m, i, v); else this.update((p &lt;&lt; 1) | 1, m + 1, r, i, v);</span><br><span class="line">    this.t[p] = this.t[p &lt;&lt; 1] + this.t[(p &lt;&lt; 1) | 1]; // 叶到根重算</span><br><span class="line">  &#125;</span><br><span class="line">  query(p, l, r, ql, qr) &#123;</span><br><span class="line">    if (ql &lt;= l &amp;&amp; r &lt;= qr) return this.t[p]; // 规范覆盖节点直接返回</span><br><span class="line">    const m = (l + r) &gt;&gt; 1; let s = 0;</span><br><span class="line">    if (ql &lt;= m) s += this.query(p &lt;&lt; 1, l, m, ql, qr);</span><br><span class="line">    if (qr &gt; m) s += this.query((p &lt;&lt; 1) | 1, m + 1, r, ql, qr);</span><br><span class="line">    return s;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">验证：</span><br><span class="line">let root = null;</span><br><span class="line">[[5,8],[1,3],[10,12],[2,6]].forEach(([l,r]) =&gt; root = itInsert(root,l,r));</span><br><span class="line">itQuery(root, 4, 7) 应包含 [2,6] 与 [5,8]；左子树 maxR 不足时不会进入。</span><br><span class="line">const st = new SegTree([1,3,5,7]);</span><br><span class="line">st.query(1,0,3,1,3) === 15；st.update(1,0,3,1,10)；st.query(1,0,3,1,3) === 22。</span><br><span class="line">注意：区间树代码未实现平衡与删除，仅用于验证 maxR 剪枝不变量。</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><ol start="4">
+<li>常见误区与进阶思考</li>
+</ol>
+<ul>
+<li>误区一：把线段树当作区间树用，认为线段树能直接高效输出“与 q 相交的所有区间”。线段树擅长对下标区间做聚合；要检索区间集合的相交关系，需要在端点上挂接覆盖结构或使用区间树，否则语义和复杂度都不匹配。</li>
+<li>误区二：静态场景无条件上线段树，或动态区间树不保持平衡。静态不可变聚合优先前缀和&#x2F;稀疏表；静态重叠存在性可用排序+前缀 maxR+二分；动态区间树若用普通 BST，按 l 有序插入会退化 O(n)。</li>
+<li>进阶思考：设计一个动态区间集合，同时支持 (a) 插入&#x2F;删除区间 [l,r]；(b) 查询与 q 相交的全部区间；(c) 查询覆盖点 x 的区间数量。在平衡区间树上需要维护哪些增强信息才能让 (c) 也达到 O(log n)，而 (b) 保持 O(log n+k)？当大量区间共享端点、输出 k 很大时，如何区分输出敏感复杂度与查询复杂度？</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/27/foundation/2026-12-27-foundation-interval-tree-vs-segment-tree/">https://litongjin.github.io/2026/12/27/foundation/2026-12-27-foundation-interval-tree-vs-segment-tree/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/27/daily/2026-12-27-workbench-daily/" title="工作台日报 · 2026-12-27"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">工作台日报 · 2026-12-27</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/27/foundation/2026-12-27-foundation-speculative-decoding-verify-penalty/" title="每日基础技术总结 · 2026-12-27 · Speculative Decoding（投机解码）中草稿模型校验失败的吞吐量惩罚"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">每日基础技术总结 · 2026-12-27 · Speculative Decoding（投机解码）中草稿模型校验失败的吞吐量惩罚</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/07/16/foundation/2024-07-16-foundation-consistent-hashing-virtual-nodes-data-migration/" title="每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-07-16</div><div class="title">每日基础技术总结 · 2024-07-16 · 一致性哈希的虚拟节点与环上数据迁移</div></div></a></div><div><a href="/2025/05/11/foundation/2025-05-11-foundation-sliding-window-maximum-monotonic-queue/" title="每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-11</div><div class="title">每日基础技术总结 · 2025-05-11 · 滑动窗口最大值与单调队列</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-bellman-ford/" title="每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Bellman-Ford 算法的松弛轮数与负环检测</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation/" title="每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · 并查集的按秩合并与路径压缩复杂度</div></div></a></div><div><a href="/2026/06/23/foundation/2026-06-23-foundation-floyd-warshall/" title="每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-23</div><div class="title">每日基础技术总结 · 2026-06-23 · Floyd-Warshall 算法的中间点枚举与传递闭包</div></div></a></div><div><a href="/2026/06/22/foundation/2026-06-22-foundation-dijkstra/" title="每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-22</div><div class="title">每日基础技术总结 · 2026-06-22 · Dijkstra 算法的优先队列优化与负权陷阱</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1007</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">125</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-27-%C2%B7-%E5%8C%BA%E9%97%B4%E6%A0%91%EF%BC%88Interval-Tree%EF%BC%89%E4%B8%8E%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%9C%A8%E9%9D%99%E6%80%81-%E5%8A%A8%E6%80%81%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%9A%84%E9%80%89%E6%8B%A9%E4%BE%9D%E6%8D%AE"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态&#x2F;动态场景下的选择依据</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.1.2.</span> <span class="toc-text">2. 底层原理剖析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.1.3.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.1.4.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/27/daily/2026-12-27-workbench-daily/" title="工作台日报 · 2026-12-27">工作台日报 · 2026-12-27</a><time datetime="2026-12-26T23:01:48.000Z" title="发表于 2026-12-27 07:01:48">2026-12-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/27/foundation/2026-12-27-foundation-interval-tree-vs-segment-tree/" title="每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态/动态场景下的选择依据">每日基础技术总结 · 2026-12-27 · 区间树（Interval Tree）与线段树在静态/动态场景下的选择依据</a><time datetime="2026-12-26T23:01:48.000Z" title="发表于 2026-12-27 07:01:48">2026-12-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/27/foundation/2026-12-27-foundation-speculative-decoding-verify-penalty/" title="每日基础技术总结 · 2026-12-27 · Speculative Decoding（投机解码）中草稿模型校验失败的吞吐量惩罚">每日基础技术总结 · 2026-12-27 · Speculative Decoding（投机解码）中草稿模型校验失败的吞吐量惩罚</a><time datetime="2026-12-26T23:01:48.000Z" title="发表于 2026-12-27 07:01:48">2026-12-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/27/foundation/2026-12-27-foundation-protobuf-varint-zigzag-encoding/" title="每日基础技术总结 · 2026-12-27 · gRPC Protobuf 序列化中的变长整数编码 (VarInt) 与二进制格式优势">每日基础技术总结 · 2026-12-27 · gRPC Protobuf 序列化中的变长整数编码 (VarInt) 与二进制格式优势</a><time datetime="2026-12-26T23:01:48.000Z" title="发表于 2026-12-27 07:01:48">2026-12-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/daily/2026-12-26-workbench-daily/" title="工作台日报 · 2026-12-26">工作台日报 · 2026-12-26</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/26/foundation/2026-12-26-foundation-embedding-distance-concentration/" title="每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象">每日基础技术总结 · 2026-12-26 · Embedding 层维度灾难：高维稀疏向量在相似度搜索中的距离集中现象</a><time datetime="2026-12-25T23:01:26.000Z" title="发表于 2026-12-26 07:01:26">2026-12-26</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
