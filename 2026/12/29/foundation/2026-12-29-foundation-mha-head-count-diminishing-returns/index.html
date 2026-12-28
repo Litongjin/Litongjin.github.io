@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因 | 我的工作台</title><meta name="author" content="Litongjin"><meta name="copyright" content="Litongjin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因📚 今日主题 Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因（AI 开发基础）  1. 核心概念速览1. 定义与形式Scaled Dot-Product Attention： Attention(Q, K, V)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因">
+<meta property="og:url" content="https://litongjin.github.io/2026/12/29/foundation/2026-12-29-foundation-mha-head-count-diminishing-returns/index.html">
+<meta property="og:site_name" content="我的工作台">
+<meta property="og:description" content="每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因📚 今日主题 Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因（AI 开发基础）  1. 核心概念速览1. 定义与形式Scaled Dot-Product Attention： Attention(Q, K, V)">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png">
+<meta property="article:published_time" content="2026-12-28T23:02:32.000Z">
+<meta property="article:modified_time" content="2026-12-28T23:08:10.548Z">
+<meta property="article:author" content="Litongjin">
+<meta property="article:tag" content="技术分享">
+<meta property="article:tag" content="AI 开发基础">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png"><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://litongjin.github.io/2026/12/29/foundation/2026-12-29-foundation-mha-head-count-diminishing-returns/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=4.13.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"找不到您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.11.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyload: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-29 07:08:10'
+}</script><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="我的工作台" type="application/atom+xml">
+</head><body><div id="web_bg"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img is-center"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="onerror=null;src='/img/friend_404.gif'" alt="avatar"/></div><div class="sidebar-site-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1015</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">126</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><hr class="custom-hr"/><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background: url(/img/background.webp)"><nav id="nav"><span id="blog-info"><a href="/" title="我的工作台"><span class="site-name">我的工作台</span></a></span><div id="menus"><div id="search-button"><a class="site-page social-icon search" href="javascript:void(0);"><i class="fas fa-search fa-fw"></i><span> 搜索</span></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E5%B7%A5%E4%BD%9C%E6%97%A5%E8%AE%B0/"><i class="fa-fw fas fa-calendar-alt"></i><span> 工作日记</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/"><i class="fa-fw fas fa-book-open"></i><span> 技术分享</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);"><i class="fas fa-bars fa-fw"></i></a></div></div></nav><div id="post-info"><h1 class="post-title">每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-28T23:02:32.000Z" title="发表于 2026-12-29 07:02:32">2026-12-29</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-28T23:08:10.548Z" title="更新于 2026-12-29 07:08:10">2026-12-29</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title="每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因"><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">阅读量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container"><h1 id="每日基础技术总结-·-2026-12-29-·-Multi-Head-Attention-中-Head-数量的增加并非总是带来性能提升的原因"><a href="#每日基础技术总结-·-2026-12-29-·-Multi-Head-Attention-中-Head-数量的增加并非总是带来性能提升的原因" class="headerlink" title="每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因"></a>每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因</h1><h2 id="📚-今日主题"><a href="#📚-今日主题" class="headerlink" title="📚 今日主题"></a>📚 今日主题</h2><blockquote>
+<p><strong>Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因</strong>（AI 开发基础）</p>
+</blockquote>
+<h3 id="1-核心概念速览"><a href="#1-核心概念速览" class="headerlink" title="1. 核心概念速览"></a>1. 核心概念速览</h3><h2 id="1-定义与形式"><a href="#1-定义与形式" class="headerlink" title="1. 定义与形式"></a>1. 定义与形式</h2><p>Scaled Dot-Product Attention：</p>
+<p>Attention(Q, K, V) &#x3D; softmax(QKᵀ &#x2F; √d_k) · V</p>
+<p>Multi-Head Attention（头数 h，残差流宽度 d_model，d_k &#x3D; d_v &#x3D; d_model &#x2F; h）：</p>
+<p>head_i &#x3D; Attention(X·W_i^Q, X·W_i^K, X·W_i^V)<br>MHA(X) &#x3D; Concat(head_1, …, head_h) · W^O</p>
+<p>其中 W_i^Q, W_i^K ∈ ℝ^(d_model×d_k)，W_i^V ∈ ℝ^(d_model×d_v)，W^O ∈ ℝ^(d_model×d_model)。</p>
+<h2 id="2-本质"><a href="#2-本质" class="headerlink" title="2. 本质"></a>2. 本质</h2><p>在 d_model 与参数预算固定的前提下，h 不是容量调节参数，而是“子空间划分粒度调节参数”：</p>
+<ul>
+<li>X 的 d_model 个通道被切成 h 组互不重叠的 d_k 维子空间；</li>
+<li>每个子空间内独立定义一套双线性相似度（内积度量）与独立的值聚合；</li>
+<li>W^O 做跨头线性混合，把 h 个子空间的输出重新投影回 d_model。</li>
+</ul>
+<p>多头引入的是“相似度度量的多样性”（多种关系模式并行建模），而非模型容量。Q&#x2F;K&#x2F;V&#x2F;O 参数量合计 4·d_model²，与 h 无关；注意力主项 FLOPs 为 O(n²·d_model)，同样与 h 无关。换言之：h 改变的是“怎么切”，不是“有多少”。</p>
+<h2 id="3-它解决什么问题"><a href="#3-它解决什么问题" class="headerlink" title="3. 它解决什么问题"></a>3. 它解决什么问题</h2><p>单头注意力只能用一套内积度量刻画“任意两个位置的相关性”，而自然语言&#x2F;视觉中的关系是多类型并存的（位置邻近、句法依存、指代共指、稀有词复制、局部与长程）。多头通过划分子空间，让不同子空间承载不同类型的关系模式，输出端再线性混合——这是“用多个低维度量逼近一个高维多关系空间”的参数高效方案。</p>
+<h2 id="4-为什么-h-增大不总带来提升（一句话）"><a href="#4-为什么-h-增大不总带来提升（一句话）" class="headerlink" title="4. 为什么 h 增大不总带来提升（一句话）"></a>4. 为什么 h 增大不总带来提升（一句话）</h2><p>h ↑ ⇔ d_k &#x3D; d_model &#x2F; h ↓。多样性的边际收益递减（任务所需的独立关系模式数量有限、头间冗余与梯度噪声上升），而每个头的表达自由度（秩上限、独占参数量、梯度信噪比）与硬件利用率同步下降，越过临界点后负收益主导。</p>
+<h2 id="5-在体系中的位置"><a href="#5-在体系中的位置" class="headerlink" title="5. 在体系中的位置"></a>5. 在体系中的位置</h2><ul>
+<li>Transformer block 的两大计算原语之一（另一个是 FFN），是 LLM &#x2F; 多模态模型的骨架；</li>
+<li>h、d_k、d_model 直接决定张量并行的切分方式（按 head 切 QKV 与 W^O）、KV cache 布局、all-reduce 通信量，是训练与推理系统的关键超参；</li>
+<li>MQA &#x2F; GQA &#x2F; MLA 的本质就是“解耦 Q 头数与 KV 头数”，不理解 head 的语义就无法理解这些推理优化的取舍；</li>
+<li>head 剪枝（Michel et al. 2019《Are Sixteen Heads Really Better than One?》、Voita et al. 2019）是关于“参数冗余”最干净的实证案例之一。</li>
+</ul>
+<h3 id="2-底层原理剖析"><a href="#2-底层原理剖析" class="headerlink" title="2. 底层原理剖析"></a>2. 底层原理剖析</h3><h2 id="1-前向过程的精确分解"><a href="#1-前向过程的精确分解" class="headerlink" title="1. 前向过程的精确分解"></a>1. 前向过程的精确分解</h2><pre><code>for layer:
+    X ∈ ℝ^(n × d_model)
+    for i in 1..h:
+        Q_i = X · W_i^Q          # n × d_k,  d_k = d_model / h
+        K_i = X · W_i^K          # n × d_k
+        V_i = X · W_i^V          # n × d_k
+        S_i = Q_i · K_iᵀ / √d_k  # n × n,   rank(S_i) ≤ min(n, d_k)
+        A_i = softmax_row(S_i)   # 每行独立归一化，行和为 1
+        H_i = A_i · V_i          # n × d_k
+    Y = [H_1 | H_2 | … | H_h] · W^O   # n × d_model
+</code></pre>
+<p>关键点：W^O 是按列分块的，Y &#x3D; Σ_i H_i · W^O_i，即 h 个“秩 ≤ min(n, d_k) 的注意力贡献”线性叠加。</p>
+<h2 id="2-秩约束：d-k-是每个头的表达力硬上界"><a href="#2-秩约束：d-k-是每个头的表达力硬上界" class="headerlink" title="2. 秩约束：d_k 是每个头的表达力硬上界"></a>2. 秩约束：d_k 是每个头的表达力硬上界</h2><p>rank(S_i) ≤ min(n, d_k)；rank(H_i) ≤ min(n, d_k)；rank(Y) ≤ min(n, d_model)，后者与 h 无关。</p>
+<p>所以 h 的作用是把“一个秩上限为 d_model 的注意力运算”拆成“h 个秩上限为 d_k 的注意力运算之和”。LLM 训练中 n（2k<del>128k）远大于 d_k（通常 64</del>128），因此约束恒为 rank(S_i) ≤ d_k 且随 h 反比收紧：单头能表达的关系函数族急剧缩小，而整体上界不变——这是纯粹的 re-parameterization，不是加容量。</p>
+<h2 id="3-集成视角：bias–variance-trade-off"><a href="#3-集成视角：bias–variance-trade-off" class="headerlink" title="3. 集成视角：bias–variance trade-off"></a>3. 集成视角：bias–variance trade-off</h2><p>每个头是一个容量 ∝ d_k 的弱学习器。h ↑：混合降低方差（更稳），同时抬高偏差（单头容量不足）。收益在 h ≈ 任务所需独立模式数附近饱和，再增加就只剩偏差与优化噪声。</p>
+<h2 id="4-优化动力学：梯度信噪比与头坍缩"><a href="#4-优化动力学：梯度信噪比与头坍缩" class="headerlink" title="4. 优化动力学：梯度信噪比与头坍缩"></a>4. 优化动力学：梯度信噪比与头坍缩</h2><p>∂L&#x2F;∂H_i 只经由 W^O 的第 i 个列块回流，单头梯度信号维度 ∝ d_k。h ↑ 时单头信号减弱，但 batch 内随机性带来的梯度噪声不随之减小 → 信噪比下降。更关键的是：头与头之间没有任何正交性约束，W^O 的线性混合允许它们互相补偿，训练动力学天然倾向于让多个头收敛到近似相同的模式（head redundancy &#x2F; representation collapse）——这正是“剪掉大部分头不掉点”的机制根源。</p>
+<h2 id="5-温度解耦：1-√d-k-排除了一个常见误解"><a href="#5-温度解耦：1-√d-k-排除了一个常见误解" class="headerlink" title="5. 温度解耦：1&#x2F;√d_k 排除了一个常见误解"></a>5. 温度解耦：1&#x2F;√d_k 排除了一个常见误解</h2><p>logits 方差 ≈ d_k（q、k 各分量近似独立、单位方差），除以 √d_k 后归一到 O(1)，故“注意力锐度”与 h 解耦。“头多了注意力变糊”不是性能下降主因；主因是秩与容量（可用第 3 节代码验证：平均熵不随 h 单调变化，而 rank(logits) 被 d_k 直接封顶）。</p>
+<h2 id="6-工程实现层"><a href="#6-工程实现层" class="headerlink" title="6. 工程实现层"></a>6. 工程实现层</h2><ul>
+<li>FLOPs 与 h 近似无关，但 head_dim 过小（通常 &lt; 32）会打不满 Tensor Core 的 tile、抬高 kernel launch 与访存占比，wall-clock 反而变慢；</li>
+<li>张量并行按 head 切分，h 决定切分粒度与 all-reduce 频率；</li>
+<li>decode 阶段 KV cache 体积 ∝ num_kv_heads × d_head，这是 MQA&#x2F;GQA 的真正动机（显存与带宽，而非表达力）。</li>
+</ul>
+<h2 id="7-与前端已有概念的对比"><a href="#7-与前端已有概念的对比" class="headerlink" title="7. 与前端已有概念的对比"></a>7. 与前端已有概念的对比</h2><ul>
+<li>Web Worker vs head：Worker 数量对应真实独立的核，加 Worker 是扩容，吞吐近似线性；head 不持有独立算力与独立参数预算，它是划分，总参数与总 FLOPs 恒定。把 h++ 当作 worker++ 是最典型的错误类比。</li>
+<li>数组分块并行 map vs 多头：把长度 N 的数组切成 h 段并行 map，总工作量不变，但每段过短时调度&#x2F;同步开销占比上升、SIMD 利用率下降。对应到 MHA，就是 d_k 过小时的 kernel 低效与秩下降。</li>
+<li>TS interface &#x2F; Java interface vs 多头：Java 的 interface 是名义子类型，实现关系显式声明并被编译器强制校验，多个实现必须各自满足契约；TS 的 interface 是结构化类型，编译期擦除、无运行时实体，两个类型只要结构兼容就“意外地”实现同一契约（accidental conformance）。MHA 的 h 个头更像 TS 的接口：只存在结构上的拼接（Concat + W^O），没有任何显式契约（正交性 &#x2F; 多样性约束）规定“你必须学不同的东西”，loss 也绝不会因为两个头学到同一模式而报错。冗余因此可以合法存在——这是“多头 ≠ 多头都有用”的类型系统级解释。</li>
+</ul>
+<h2 id="8-实测锚点"><a href="#8-实测锚点" class="headerlink" title="8. 实测锚点"></a>8. 实测锚点</h2><p>现代 LLM 普遍把 head_dim 钉在 64~128，并让 h 随 d_model 同步放大（GPT-3 175B：d_model&#x3D;12288, h&#x3D;96, d_k&#x3D;128；Llama-2 7B：d_model&#x3D;4096, h&#x3D;32, d_k&#x3D;128）。工程含义：加头必须伴随加宽，否则就是用秩换头数。</p>
+<h3 id="3-基础代码与实战验证"><a href="#3-基础代码与实战验证" class="headerlink" title="3. 基础代码与实战验证"></a>3. 基础代码与实战验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br></pre></td><td class="code"><pre><span class="line">纯 NumPy 验证：固定 d_model 与 n，扫描 h，观察参数量、logits 秩、注意力熵、输出秩四者的行为。</span><br><span class="line"></span><br><span class="line">    import numpy as np</span><br><span class="line"></span><br><span class="line">    def softmax(x):</span><br><span class="line">        # 沿最后一维逐行归一化：每行是一个 query 对全部 key 的权重分布，行和为 1</span><br><span class="line">        x = x - x.max(axis=-1, keepdims=True)   # 减行最大值仅为数值稳定，不改变 softmax 结果</span><br><span class="line">        e = np.exp(x)</span><br><span class="line">        return e / e.sum(axis=-1, keepdims=True)</span><br><span class="line"></span><br><span class="line">    n, d_model = 32, 64                         # n = 序列长度；d_model = 残差流宽度，全程固定</span><br><span class="line">    rng = np.random.default_rng(0)</span><br><span class="line">    X = rng.normal(size=(n, d_model))           # 模拟某一层 LayerNorm 之后的隐藏状态</span><br><span class="line"></span><br><span class="line">    print(&#x27; h  d_k  total_params  per_head_params  rank(logits)  mean_entropy  rank(Y)&#x27;)</span><br><span class="line"></span><br><span class="line">    for h in [1, 2, 4, 8, 16, 32, 64]:</span><br><span class="line">        d_k = d_model // h                      # 核心约束：d_k 与 h 成反比，d_model 不动</span><br><span class="line">        # 所有投影矩阵统一按 1/sqrt(d_model) 缩放，保证 Q/K 的元素量级不随 h 漂移</span><br><span class="line">        Wq = rng.normal(0, 1 / np.sqrt(d_model), (d_model, d_model))</span><br><span class="line">        Wk = rng.normal(0, 1 / np.sqrt(d_model), (d_model, d_model))</span><br><span class="line">        Wv = rng.normal(0, 1 / np.sqrt(d_model), (d_model, d_model))</span><br><span class="line">        Wo = rng.normal(0, 1 / np.sqrt(d_model), (d_model, d_model))</span><br><span class="line"></span><br><span class="line">        # (n, d_model) -&gt; (h, n, d_k)：这次 reshape 就是多头的物理本体——</span><br><span class="line">        # 把 d_model 个通道切成 h 组，而不是复制出 h 份独立算力</span><br><span class="line">        Q = (X @ Wq).reshape(n, h, d_k).transpose(1, 0, 2)</span><br><span class="line">        K = (X @ Wk).reshape(n, h, d_k).transpose(1, 0, 2)</span><br><span class="line">        V = (X @ Wv).reshape(n, h, d_k).transpose(1, 0, 2)</span><br><span class="line"></span><br><span class="line">        # 各头独立的双线性打分；1/sqrt(d_k) 把 logits 尺度归一到 O(1)，与 h 解耦</span><br><span class="line">        logits = Q @ K.transpose(0, 2, 1) / np.sqrt(d_k)   # (h, n, n)</span><br><span class="line">        A = softmax(logits)                                 # (h, n, n)</span><br><span class="line"></span><br><span class="line">        # Concat + W_O：跨头线性混合，把 h 个子空间重新汇入 d_model 维残差流</span><br><span class="line">        Y = (A @ V).transpose(1, 0, 2).reshape(n, d_model) @ Wo</span><br><span class="line"></span><br><span class="line">        r_log = max(np.linalg.matrix_rank(logits[i]) for i in range(h))  # 理论值 min(n, d_k)</span><br><span class="line">        ent = float(np.mean(-(A * np.log(A + 1e-12)).sum(-1)))          # 每行注意力熵的均值</span><br><span class="line">        r_y = np.linalg.matrix_rank(Y)                                   # 理论值 min(n, d_model)</span><br><span class="line"></span><br><span class="line">        total = 4 * d_model * d_model    # Wq/Wk/Wv/Wo 各 d_model² 个标量，与 h 无关</span><br><span class="line">        per_head = 4 * d_model * d_k     # 单头独占参数，随 h 反比衰减</span><br><span class="line">        print(f&#x27;&#123;h:&gt;3&#125; &#123;d_k:&gt;4&#125; &#123;total:&gt;13&#125; &#123;per_head:&gt;16&#125; &#123;r_log:&gt;13&#125; &#123;ent:&gt;13.3f&#125; &#123;r_y:&gt;8&#125;&#x27;)</span><br><span class="line"></span><br><span class="line">输出解读（可直接对照理论值）：</span><br><span class="line"></span><br><span class="line">1. total_params 恒为 4·64² = 16384 —— 加头不加参数，纯粹是划分。</span><br><span class="line">2. rank(logits) 依次为 32, 32, 16, 8, 4, 2, 1：h ≤ d_model/n = 2 时被 n 封顶，此后被 d_k 直接封顶并线性下降 —— 单头可表达的关系函数族随 h 收缩。</span><br><span class="line">3. mean_entropy 稳定在 ln(n) 量级附近且无单调趋势 —— 证明 1/√d_k 已把注意力锐度与 h 解耦，“变糊”不是掉点主因。</span><br><span class="line">4. rank(Y) 恒为 min(n, d_model) = 32 —— 整体表达上界与 h 无关，h 只改变分解粒度。</span><br><span class="line">5. 该实验用的是随机初始化，头间相似度接近 0；真实的头冗余（多个头学到近似同一模式）是训练动力学产物，需在训练后对 A_i 做两两余弦/JS 散度统计才能观测。</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-常见误区与进阶思考"><a href="#4-常见误区与进阶思考" class="headerlink" title="4. 常见误区与进阶思考"></a>4. 常见误区与进阶思考</h3><h2 id="误区一：把多头当作并行扩容，认为-h-越大模型越强"><a href="#误区一：把多头当作并行扩容，认为-h-越大模型越强" class="headerlink" title="误区一：把多头当作并行扩容，认为 h 越大模型越强"></a>误区一：把多头当作并行扩容，认为 h 越大模型越强</h2><p>错误推理链：head 是并行分支 → 加 head 等于加算力&#x2F;加模型 → h 越大越好。</p>
+<p>纠正：固定 d_model 时，h 是划分参数而非容量参数，总参数恒定，而单头容量 ∝ d_k &#x3D; d_model&#x2F;h 反比衰减。只有当 d_k 仍大于“任务所需单个关系模式的复杂度”、且 n ≤ d_k 时，增加头才是纯收益。这也解释了工程事实：LLM 中把 head_dim 固定在 64~128 并让 h 随 d_model 同步放大，而不是固定 d_model 硬堆头。</p>
+<h2 id="误区二：用注意力热力图“看起来不同”论证每个头都不可替代"><a href="#误区二：用注意力热力图“看起来不同”论证每个头都不可替代" class="headerlink" title="误区二：用注意力热力图“看起来不同”论证每个头都不可替代"></a>误区二：用注意力热力图“看起来不同”论证每个头都不可替代</h2><p>纠正：分布差异不等于功能必要性。要证明冗余必须做消融：对每个头做一阶泰勒近似的重要性打分或直接 mask，再测下游指标（Michel et al. 2019 用一阶近似 + 小样本估计，剪掉大部分头 loss 几乎不变；Voita et al. 2019 发现只有位置头、句法头、稀有词头等少数关键头单剪即崩）。附带注意：小样本重要性估计方差极大，排序不稳定，必须用足够样本才能把“关键头”与“偶然头”分开——这一点与前端做性能剖析时“采样不足导致火焰图误判”同构。</p>
+<h2 id="进阶思考题"><a href="#进阶思考题" class="headerlink" title="进阶思考题"></a>进阶思考题</h2><p>设某层已训练完成，h &#x3D; 8、d_k &#x3D; 64、d_model &#x3D; 512。现将 8 个头“合并”为 1 个头（h &#x3D; 1, d_k &#x3D; 512），取 W^Q &#x3D; [W_1^Q | W_2^Q | … | W_8^Q] ∈ ℝ^(512×512)（按列分块拼接），W^K、W^V 同理，并沿用同一个 W^O。请回答：</p>
+<p>(a) 合并后的单头 logits 矩阵 S′ 与原 8 头 {S_i} 的精确关系式是什么？（注意 1&#x2F;√d_k 缩放因子在合并前后不同）<br>(b) 为什么 softmax(S′) 不等于各头 softmax(S_i) 的加权平均？差异项的来源是什么？请从“各头能否独立控制注意力总量（mass）”的角度解释——这恰恰是多头存在的一个真实作用。<br>(c) 在什么条件下，合并后的注意力输出与原 8 头输出完全等价？该条件在实际训练中出现的概率有多大？</p>
+<p>提示方向：softmax 的 log-sum-exp 形式使分母在合并后被所有头共享，破坏了每个头独立分配注意力质量的自由度；等价性只会在各头 logits 相差逐行常数偏移时成立，而这要求各头投影矩阵退化。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://litongjin.github.io">Litongjin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://litongjin.github.io/2026/12/29/foundation/2026-12-29-foundation-mha-head-count-diminishing-returns/">https://litongjin.github.io/2026/12/29/foundation/2026-12-29-foundation-mha-head-count-diminishing-returns/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://litongjin.github.io" target="_blank">我的工作台</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB/">技术分享</a><a class="post-meta__tags" href="/tags/AI-%E5%BC%80%E5%8F%91%E5%9F%BA%E7%A1%80/">AI 开发基础</a></div><div class="post_share"><div class="social-share" data-image="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/2026/12/29/foundation/2026-12-29-foundation-shortest-path-tree-vs-mst/" title="每日基础技术总结 · 2026-12-29 · 最短路径树（SPT）与最小生成树（MST）在图论中的本质区别"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">每日基础技术总结 · 2026-12-29 · 最短路径树（SPT）与最小生成树（MST）在图论中的本质区别</div></div></a></div><div class="next-post pull-right"><a href="/2026/12/28/daily/2026-12-28-workbench-daily/" title="工作台日报 · 2026-12-28"><div class="cover" style="background: var(--default-bg-color)"></div><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">工作台日报 · 2026-12-28</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><div><a href="/2024/02/28/foundation/2024-02-28-foundation-knowledge-distillation-temperature-soft-labels-ent/" title="每日基础技术总结 · 2024-02-28 · 知识蒸馏中温度参数与软标签的熵"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-02-28</div><div class="title">每日基础技术总结 · 2024-02-28 · 知识蒸馏中温度参数与软标签的熵</div></div></a></div><div><a href="/2024/12/11/foundation/2024-12-11-foundation-ptq-qat/" title="每日基础技术总结 · 2024-12-11 · 训练后量化 PTQ 与量化感知训练 QAT"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2024-12-11</div><div class="title">每日基础技术总结 · 2024-12-11 · 训练后量化 PTQ 与量化感知训练 QAT</div></div></a></div><div><a href="/2025/06/06/foundation/2025-06-06-foundation-model-pruning-structured-unstructured/" title="每日基础技术总结 · 2025-06-06 · 模型剪枝：结构化剪枝与非结构化剪枝"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2025-06-06</div><div class="title">每日基础技术总结 · 2025-06-06 · 模型剪枝：结构化剪枝与非结构化剪枝</div></div></a></div><div><a href="/2026/05/22/foundation/2026-05-22-foundation-hnsw/" title="每日基础技术总结 · 2026-05-22 · HNSW 的层级图结构：构建与搜索"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-05-22</div><div class="title">每日基础技术总结 · 2026-05-22 · HNSW 的层级图结构：构建与搜索</div></div></a></div><div><a href="/2026/05/22/foundation/2026-05-22-foundation/" title="每日基础技术总结 · 2026-05-22 · 向量相似度度量选择：余弦、欧氏与内积的关系"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-05-22</div><div class="title">每日基础技术总结 · 2026-05-22 · 向量相似度度量选择：余弦、欧氏与内积的关系</div></div></a></div><div><a href="/2026/05/22/foundation/2026-05-22-foundation-ivf-pq/" title="每日基础技术总结 · 2026-05-22 · IVF 倒排索引与 PQ 乘积量化结合"><div class="cover" style="background: var(--default-bg-color)"></div><div class="content is-center"><div class="date"><i class="far fa-calendar-alt fa-fw"></i> 2026-05-22</div><div class="title">每日基础技术总结 · 2026-05-22 · IVF 倒排索引与 PQ 乘积量化结合</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="is-center"><div class="avatar-img"><img src="https://i.loli.net/2021/02/24/5O1day2nriDzjSu.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__name">Litongjin</div><div class="author-info__description">个人工作台 · 行业热点 / 工作总结 / 基础技术</div></div><div class="card-info-data site-data is-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">1015</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">126</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Litongjin"><i class="fab fa-github"></i><span>GitHub</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%8F%E6%97%A5%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF%E6%80%BB%E7%BB%93-%C2%B7-2026-12-29-%C2%B7-Multi-Head-Attention-%E4%B8%AD-Head-%E6%95%B0%E9%87%8F%E7%9A%84%E5%A2%9E%E5%8A%A0%E5%B9%B6%E9%9D%9E%E6%80%BB%E6%98%AF%E5%B8%A6%E6%9D%A5%E6%80%A7%E8%83%BD%E6%8F%90%E5%8D%87%E7%9A%84%E5%8E%9F%E5%9B%A0"><span class="toc-number">1.</span> <span class="toc-text">每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E4%BB%8A%E6%97%A5%E4%B8%BB%E9%A2%98"><span class="toc-number">1.1.</span> <span class="toc-text">📚 今日主题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E9%80%9F%E8%A7%88"><span class="toc-number">1.1.1.</span> <span class="toc-text">1. 核心概念速览</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%AE%9A%E4%B9%89%E4%B8%8E%E5%BD%A2%E5%BC%8F"><span class="toc-number">1.2.</span> <span class="toc-text">1. 定义与形式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%9C%AC%E8%B4%A8"><span class="toc-number">1.3.</span> <span class="toc-text">2. 本质</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%83%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="toc-number">1.4.</span> <span class="toc-text">3. 它解决什么问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%B8%BA%E4%BB%80%E4%B9%88-h-%E5%A2%9E%E5%A4%A7%E4%B8%8D%E6%80%BB%E5%B8%A6%E6%9D%A5%E6%8F%90%E5%8D%87%EF%BC%88%E4%B8%80%E5%8F%A5%E8%AF%9D%EF%BC%89"><span class="toc-number">1.5.</span> <span class="toc-text">4. 为什么 h 增大不总带来提升（一句话）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%9C%A8%E4%BD%93%E7%B3%BB%E4%B8%AD%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="toc-number">1.6.</span> <span class="toc-text">5. 在体系中的位置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E5%89%96%E6%9E%90"><span class="toc-number">1.6.1.</span> <span class="toc-text">2. 底层原理剖析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%89%8D%E5%90%91%E8%BF%87%E7%A8%8B%E7%9A%84%E7%B2%BE%E7%A1%AE%E5%88%86%E8%A7%A3"><span class="toc-number">1.7.</span> <span class="toc-text">1. 前向过程的精确分解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%A7%A9%E7%BA%A6%E6%9D%9F%EF%BC%9Ad-k-%E6%98%AF%E6%AF%8F%E4%B8%AA%E5%A4%B4%E7%9A%84%E8%A1%A8%E8%BE%BE%E5%8A%9B%E7%A1%AC%E4%B8%8A%E7%95%8C"><span class="toc-number">1.8.</span> <span class="toc-text">2. 秩约束：d_k 是每个头的表达力硬上界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%9B%86%E6%88%90%E8%A7%86%E8%A7%92%EF%BC%9Abias%E2%80%93variance-trade-off"><span class="toc-number">1.9.</span> <span class="toc-text">3. 集成视角：bias–variance trade-off</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%BC%98%E5%8C%96%E5%8A%A8%E5%8A%9B%E5%AD%A6%EF%BC%9A%E6%A2%AF%E5%BA%A6%E4%BF%A1%E5%99%AA%E6%AF%94%E4%B8%8E%E5%A4%B4%E5%9D%8D%E7%BC%A9"><span class="toc-number">1.10.</span> <span class="toc-text">4. 优化动力学：梯度信噪比与头坍缩</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%B8%A9%E5%BA%A6%E8%A7%A3%E8%80%A6%EF%BC%9A1-%E2%88%9Ad-k-%E6%8E%92%E9%99%A4%E4%BA%86%E4%B8%80%E4%B8%AA%E5%B8%B8%E8%A7%81%E8%AF%AF%E8%A7%A3"><span class="toc-number">1.11.</span> <span class="toc-text">5. 温度解耦：1&#x2F;√d_k 排除了一个常见误解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0%E5%B1%82"><span class="toc-number">1.12.</span> <span class="toc-text">6. 工程实现层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E4%B8%8E%E5%89%8D%E7%AB%AF%E5%B7%B2%E6%9C%89%E6%A6%82%E5%BF%B5%E7%9A%84%E5%AF%B9%E6%AF%94"><span class="toc-number">1.13.</span> <span class="toc-text">7. 与前端已有概念的对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E5%AE%9E%E6%B5%8B%E9%94%9A%E7%82%B9"><span class="toc-number">1.14.</span> <span class="toc-text">8. 实测锚点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9F%BA%E7%A1%80%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%AE%9E%E6%88%98%E9%AA%8C%E8%AF%81"><span class="toc-number">1.14.1.</span> <span class="toc-text">3. 基础代码与实战验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E4%B8%8E%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83"><span class="toc-number">1.14.2.</span> <span class="toc-text">4. 常见误区与进阶思考</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%AF%E5%8C%BA%E4%B8%80%EF%BC%9A%E6%8A%8A%E5%A4%9A%E5%A4%B4%E5%BD%93%E4%BD%9C%E5%B9%B6%E8%A1%8C%E6%89%A9%E5%AE%B9%EF%BC%8C%E8%AE%A4%E4%B8%BA-h-%E8%B6%8A%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%B6%8A%E5%BC%BA"><span class="toc-number">1.15.</span> <span class="toc-text">误区一：把多头当作并行扩容，认为 h 越大模型越强</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%AF%E5%8C%BA%E4%BA%8C%EF%BC%9A%E7%94%A8%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%83%AD%E5%8A%9B%E5%9B%BE%E2%80%9C%E7%9C%8B%E8%B5%B7%E6%9D%A5%E4%B8%8D%E5%90%8C%E2%80%9D%E8%AE%BA%E8%AF%81%E6%AF%8F%E4%B8%AA%E5%A4%B4%E9%83%BD%E4%B8%8D%E5%8F%AF%E6%9B%BF%E4%BB%A3"><span class="toc-number">1.16.</span> <span class="toc-text">误区二：用注意力热力图“看起来不同”论证每个头都不可替代</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E9%98%B6%E6%80%9D%E8%80%83%E9%A2%98"><span class="toc-number">1.17.</span> <span class="toc-text">进阶思考题</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/29/foundation/2026-12-29-foundation-kafka-consumer-offset-commit/" title="每日基础技术总结 · 2026-12-29 · Kafka Consumer Offset 提交机制：自动提交、手动提交与 Exactly Once 语义关联">每日基础技术总结 · 2026-12-29 · Kafka Consumer Offset 提交机制：自动提交、手动提交与 Exactly Once 语义关联</a><time datetime="2026-12-28T23:02:32.000Z" title="发表于 2026-12-29 07:02:32">2026-12-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/29/daily/2026-12-29-workbench-daily/" title="工作台日报 · 2026-12-29">工作台日报 · 2026-12-29</a><time datetime="2026-12-28T23:02:32.000Z" title="发表于 2026-12-29 07:02:32">2026-12-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/29/foundation/2026-12-29-foundation-shortest-path-tree-vs-mst/" title="每日基础技术总结 · 2026-12-29 · 最短路径树（SPT）与最小生成树（MST）在图论中的本质区别">每日基础技术总结 · 2026-12-29 · 最短路径树（SPT）与最小生成树（MST）在图论中的本质区别</a><time datetime="2026-12-28T23:02:32.000Z" title="发表于 2026-12-29 07:02:32">2026-12-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/29/foundation/2026-12-29-foundation-mha-head-count-diminishing-returns/" title="每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因">每日基础技术总结 · 2026-12-29 · Multi-Head Attention 中 Head 数量的增加并非总是带来性能提升的原因</a><time datetime="2026-12-28T23:02:32.000Z" title="发表于 2026-12-29 07:02:32">2026-12-29</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/daily/2026-12-28-workbench-daily/" title="工作台日报 · 2026-12-28">工作台日报 · 2026-12-28</a><time datetime="2026-12-27T23:02:11.000Z" title="发表于 2026-12-28 07:02:11">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/foundation/2026-12-28-foundation-gradient-checkpointing-rematerialization/" title="每日基础技术总结 · 2026-12-28 · Gradient Checkpointing（梯度检查点）在深层网络中的内存/算力置换比">每日基础技术总结 · 2026-12-28 · Gradient Checkpointing（梯度检查点）在深层网络中的内存/算力置换比</a><time datetime="2026-12-27T23:02:11.000Z" title="发表于 2026-12-28 07:02:11">2026-12-28</time></div></div></div></div></div></div></main><footer id="footer" style="background: url(/img/background.webp)"><div id="footer-wrap"><div class="copyright">&copy;2020 - 2026 By Litongjin</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=4.13.0"></script><script src="/js/main.js?v=4.13.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.33/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="is-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=4.13.0"></script></div></div></body></html>
